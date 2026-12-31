@@ -26,7 +26,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from mktree.catalog import BRICKS, GITHUB_REPO
-from mktree.engine import (VERSION, AnswerError, answer, choice_of, current, gate,
+from mktree.engine import (VERSION, AnswerError, answer, choice_of, current, gate, recommended_value,
                            queue_missing_joint_decisions, realism_warnings,
                            load_state, new_state, run_answers, save_state)
 from mktree.render import card_text, write_project
@@ -73,6 +73,12 @@ def format_question(state):
         lines.append("")
         lines.append("%s (диапазон дерева %s..%s %s)"
                      % (spec["question"], spec["min"], spec["max"], spec["unit"]))
+        rec = recommended_value(state, spec)
+        if rec is not None:
+            lines.append("Рекомендую для этого объекта: %s %s. "
+                         "Ответ «=» принять рекомендацию, или своя цифра. "
+                         "Рекомендация не замер: стенд потом подтвердит."
+                         % (rec, spec["unit"]))
         lines.append("Ответ: одна цифра, например «%s» или «%s %s». "
                      "«не знаю» заблокирует разработку."
                      % (spec["min"] if spec["min"] > 0 else 1,
@@ -390,9 +396,86 @@ def _fmt_num(value):
 
 CONTRACT_BRICKS = {
     "state_machine", "pwm_output", "diagnostics", "storage", "digital_input",
-    "power_input", "watchdog_safety", "hmi",
+    "power_input", "watchdog_safety", "hmi", "i2c_spi", "heater_output",
+    "protection_interlock", "filter_tau", "logger", "adc_sensor", "can", "uart", "radio_link", "dac_output", "relay_output", "motor_output", "smps_power", "foc_motor", "encoder", "pulse_capture", "rtc_sleep", "oscilloscope_capture",
 }
 
+
+def _uncovered_brick_errors(state):
+    """Кирпич без системного контракта нельзя молча считать сделанным.
+
+    Модель может написать что-то похожее, но без board-контракта,
+    таблицы переходов и поведенческого теста это не проверено.
+    """
+    errors = []
+    for bid, rec in sorted((state or {}).get("bricks", {}).items()):
+        if rec.get("approved") is not None and bid not in CONTRACT_BRICKS:
+            errors.append(
+                "кирпич %s без системного контракта: нет board API, "
+                "таблицы и поведенческого теста" % bid)
+    return errors
+
+
+APP_OUTPUT_BRICKS = ("dac_output", "relay_output", "motor_output", "smps_power", "foc_motor")
+APP_LINK_BRICKS = ("can", "uart", "radio_link")
+APP_HANDLED_BRICKS = ("state_machine", "pwm_output", "heater_output", "protection_interlock", "diagnostics", "hmi", "storage", "rtc_sleep")
+def app_extra_integration(bricks):
+    extra = [b for b in bricks if b not in APP_HANDLED_BRICKS]
+    r = {"bricks": extra, "fields": "", "init": [], "measure": [], "valid": [], "command": [], "power": [], "outputs": [], "setup": "", "board_setup": "", "externs": ""}
+    for bid in extra:
+        if bid in APP_OUTPUT_BRICKS:
+            r["fields"] += "    int32_t %s_value; // команда владельца\n    int32_t %s_min_value; // нижний край из ТЗ\n    int32_t %s_max_value; // верхний край из ТЗ\n" % (bid, bid, bid)
+            r["init"].append("(void)%s_init(0);" % bid)
+            r["outputs"].append("%s_command_t %s_command = {sm_out.state == STATE_RUN && !fault, !fault, inputs.%s_value, inputs.%s_min_value, inputs.%s_max_value}; if (!%s_apply(%s_command)) { fault = true; output_enabled = false; } вне RUN явное отключение каждый update." % (bid, bid, bid, bid, bid, bid, bid))
+            r["setup"] += "    in.%s_value = 50; in.%s_min_value = 0; in.%s_max_value = 100;\n" % (bid, bid, bid)
+        elif bid in APP_LINK_BRICKS:
+            r["fields"] += "    uint32_t %s_timeout_ms; // свежесть команды из ТЗ\n" % bid
+            r["init"].append("%s_init();" % bid)
+            r["measure"].append("uint8_t %s_rx[8]; (void)%s_receive(inputs.now_ms, %s_rx, sizeof %s_rx); приём каждый update, кадр разбирает владелец." % (bid, bid, bid, bid))
+            r["command"].append("%s_link_alive(inputs.now_ms, inputs.%s_timeout_ms)" % (bid, bid))
+            r["setup"] += "    in.%s_timeout_ms = 1000;\n" % bid
+        elif bid == "adc_sensor":
+            r["fields"] += "    uint8_t adc_channel; // канал датчика\n    int32_t adc_raw_min; // нижний рельс\n    int32_t adc_raw_max; // верхний рельс\n"
+            r["init"].append("adc_sensor_init();")
+            r["measure"].append("adc_sensor_result_t adc_result = adc_sensor_update(inputs.now_ms, inputs.adc_channel, inputs.adc_raw_min, inputs.adc_raw_max);")
+            r["valid"].append("adc_result.valid")
+            r["setup"] += "    in.adc_raw_min = -1000; in.adc_raw_max = 1000;\n"
+        elif bid == "encoder":
+            r["fields"] += "    int32_t encoder_max_delta; // предел скачка счёта\n"
+            r["init"].append("encoder_init();")
+            r["measure"].append("encoder_result_t encoder_result = encoder_update(inputs.now_ms, inputs.encoder_max_delta);")
+            r["valid"].append("encoder_result.valid")
+            r["setup"] += "    in.encoder_max_delta = 1000;\n"
+        elif bid == "pulse_capture":
+            r["fields"] += "    uint32_t pulse_timeout_ms; // нет импульса: недостоверно\n    uint32_t pulse_min_period_us; // нижний край периода\n    uint32_t pulse_max_period_us; // верхний край периода\n"
+            r["init"].append("pulse_capture_init();")
+            r["measure"].append("pulse_capture_result_t pulse_result = pulse_capture_update(inputs.now_ms, inputs.pulse_timeout_ms, inputs.pulse_min_period_us, inputs.pulse_max_period_us);")
+            r["valid"].append("pulse_result.valid")
+            r["setup"] += "    in.pulse_timeout_ms = 1000; in.pulse_min_period_us = 100; in.pulse_max_period_us = 100000;\n"
+            r["board_setup"] += "    board_pulse_result = true; board_pulse_period_us = 1000;\n"
+            r["externs"] += "extern bool board_pulse_result;\nextern uint32_t board_pulse_period_us;\n"
+        elif bid == "digital_input":
+            r["fields"] += "    bool digital_raw_level; // сырой уровень\n    uint32_t digital_debounce_ms; // антидребезг из ТЗ\n"
+            r["init"].append("digital_input_init(false);")
+            r["measure"].append("digital_input_result_t digital_result = digital_input_update(inputs.digital_raw_level, inputs.valid, inputs.now_ms, inputs.digital_debounce_ms);")
+            r["valid"].append("digital_result.valid")
+        elif bid == "filter_tau":
+            r["fields"] += "    int32_t filter_input; // измерение владельца\n    uint32_t filter_dt_ms; // шаг вызова\n    uint32_t filter_tau_ms; // постоянная фильтра\n"
+            r["init"].append("filter_tau_init();")
+            r["measure"].append("filter_tau_result_t filter_result = filter_tau_update(inputs.filter_input, inputs.valid, inputs.filter_dt_ms, inputs.filter_tau_ms);")
+            r["valid"].append("filter_result.valid")
+            r["setup"] += "    in.filter_dt_ms = 10; in.filter_tau_ms = 100;\n"
+        elif bid == "power_input":
+            r["fields"] += "    uint32_t power_voltage_mv; // питание, мВ\n"
+            r["measure"].append("power_input_result_t power_result = power_input_evaluate(inputs.valid, inputs.power_voltage_mv);")
+            r["power"].append("power_result.power_good")
+            r["setup"] += "    in.power_voltage_mv = SUPPLY_MIN_V * 1000u;\n"
+        elif bid == "watchdog_safety":
+            r["init"].append("watchdog_safety_init();")
+            r["outputs"].append("watchdog_safety_update(!fault); при аварии watchdog не кормить.")
+        elif bid in ("i2c_spi", "logger", "oscilloscope_capture"):
+            r["init"].append("%s_init();" % bid)
+    return r
 
 def system_model_files(state):
     """Config и Board задаёт система, а не слабая модель.
@@ -456,19 +539,50 @@ def system_model_files(state):
         board += ["/* Входы: буфер и длина. Выход: false при отсутствии/битости хранилища. */",
                   "bool board_storage_read(uint8_t *data, size_t length);",
                   "bool board_storage_write(const uint8_t *data, size_t length);"]
+    if "protection_interlock" in bricks:
+        board += ["/* Вход: разрешение драйвера от защиты. Выход: false, если плата не применила запрет/разрешение. */",
+                  "bool board_protection_driver_enable(bool enable);"]
     if "adc_sensor" in bricks:
         board += ["/* Выход: сырое значение через указатель; false означает недостоверный датчик. */",
                   "bool board_adc_read(uint8_t channel, int32_t *value);"]
     if "encoder" in bricks:
         board += ["/* Выход: счёт через указатель; false означает потерю достоверности счёта. */",
                   "bool board_encoder_read(int32_t *count);"]
+    if "pulse_capture" in bricks:
+        board += ["/* Выход: период последнего импульса в мкс через указатель;",
+                  "   false означает, что нового импульса не было. */",
+                  "bool board_pulse_capture_read(uint32_t *period_us);"]
+    if "rtc_sleep" in bricks:
+        board += ["/* Выход: код причины пробуждения через указатель: 0 неизвестно,",
+                  "   1 по времени, 2 по событию; false если прочитать нельзя. */",
+                  "bool board_rtc_wake_reason(uint8_t *reason);",
+                  "/* Назначение: уйти в сон по мануалу; false если сон недоступен. */",
+                  "bool board_rtc_enter_sleep(void);"]
+    if "oscilloscope_capture" in bricks:
+        board += ["/* Выходы: буфер отсчётов и длина; входы: уровень триггера;",
+                  "   false если захвата нет или триггер не сработал. */",
+                  "bool board_scope_capture(int32_t *samples, size_t length,",
+                  "                         int32_t trigger_level);",
+                  "/* Назначение: остановить захват, вход не нагружать. */",
+                  "void board_scope_stop(void);"]
     for bid in bricks:
-        if bid in ("relay_output", "motor_output", "heater_output"):
+        if bid in ("relay_output", "motor_output", "heater_output", "dac_output", "smps_power", "foc_motor"):
             board += ["/* Входы: enable и значение; безопасное состояние enable=false. */",
                       "bool board_%s_apply(bool enable, int32_t value);" % bid]
-        if bid in ("uart", "can", "i2c_spi", "radio_link"):
-            board += ["/* Входы: буфер и длина; выход false при тайм-ауте/недостоверной связи. */",
-                      "bool board_%s_transfer(const uint8_t *data, size_t length);" % bid]
+        if bid == "i2c_spi":
+            board += ["/* Назначение: привести шину в исходное состояние; регистры пишет человек по мануалу. */",
+                      "void board_i2c_spi_init(void);",
+                      "/* Входы: буфер и длина; выход false при тайм-ауте/недостоверной связи. */",
+                      "bool board_i2c_spi_write(const uint8_t *data, size_t length);",
+                      "/* Выходы: буфер и длина; выход false при тайм-ауте, буфер не считается принятым. */",
+                      "bool board_i2c_spi_read(uint8_t *data, size_t length);"]
+        if bid in ("uart", "can", "radio_link"):
+            board += ["/* Назначение: привести канал связи в исходное состояние по мануалу. */",
+                      "void board_%s_init(void);" % bid,
+                      "/* Входы: буфер и длина; выход false при тайм-ауте/потере шины. */",
+                      "bool board_%s_send(const uint8_t *data, size_t length);" % bid,
+                      "/* Выходы: буфер и длина; выход false, кадра нет или он битый. */",
+                      "bool board_%s_receive(uint8_t *data, size_t length);" % bid]
     board += ["", "#endif", ""]
 
     stub = ["/* Назначение: безопасные заглушки платы для host-тестов.",
@@ -477,6 +591,7 @@ def system_model_files(state):
             "   Почему: человек реализует функции по мануалу, модель пины не выдумывает. */",
             '#include "board_api.h"', "",
             "static bool board_safe_requested;",
+            "static bool board_i2c_spi_initialized;",
             "static uint32_t board_watchdog_kicks;",
             "static uint8_t board_last_state_code;",
             "/* Назначение: до App выходы уже безопасны. */",
@@ -502,19 +617,47 @@ def system_model_files(state):
         stub += ["/* Выход: false, битые/отсутствующие настройки не применяются. */",
                  "bool board_storage_read(uint8_t *data, size_t length) { (void)data; (void)length; return false; }",
                  "bool board_storage_write(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }"]
+    if "protection_interlock" in bricks:
+        stub += ["/* Выход: false, host-заглушка драйвер не разрешает. */",
+                 "bool board_protection_driver_enable(bool enable) { (void)enable; return false; }"]
     if "adc_sensor" in bricks:
         stub += ["/* Выход: false означает недостоверный датчик. */",
                  "bool board_adc_read(uint8_t channel, int32_t *value) { (void)channel; (void)value; return false; }"]
     if "encoder" in bricks:
         stub += ["/* Выход: false означает недостоверный счёт. */",
                  "bool board_encoder_read(int32_t *count) { (void)count; return false; }"]
+    if "pulse_capture" in bricks:
+        stub += ["/* Выход: false, импульс не выдумывается. */",
+                 "bool board_pulse_capture_read(uint32_t *period_us) { (void)period_us; return false; }"]
+    if "rtc_sleep" in bricks:
+        stub += ["/* Выход: false, причина пробуждения не выдумывается. */",
+                 "bool board_rtc_wake_reason(uint8_t *reason) { (void)reason; return false; }",
+                 "/* Выход: false, host в сон не уходит. */",
+                 "bool board_rtc_enter_sleep(void) { return false; }"]
+    if "oscilloscope_capture" in bricks:
+        stub += ["/* Выход: false, отсчёты не выдумываются. */",
+                 "bool board_scope_capture(int32_t *samples, size_t length, int32_t trigger_level)",
+                 "{ (void)samples; (void)length; (void)trigger_level; return false; }",
+                 "/* Назначение: host-заглушка остановки захвата. */",
+                 "void board_scope_stop(void) { }"]
     for bid in bricks:
-        if bid in ("relay_output", "motor_output", "heater_output"):
+        if bid in ("relay_output", "motor_output", "heater_output", "dac_output", "smps_power", "foc_motor"):
             stub += ["/* Выход: false, выход не считается включённым. */",
                      "bool board_%s_apply(bool enable, int32_t value) { (void)enable; (void)value; return false; }" % bid]
-        if bid in ("uart", "can", "i2c_spi", "radio_link"):
-            stub += ["/* Выход: false при отсутствии настоящей связи. */",
-                     "bool board_%s_transfer(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }" % bid]
+        if bid == "i2c_spi":
+            stub += ["/* Назначение: host-заглушка; настоящая плата инициализирует шину по мануалу. */",
+                     "void board_i2c_spi_init(void) { board_i2c_spi_initialized = true; }",
+                     "/* Выход: false при отсутствии настоящей связи. */",
+                     "bool board_i2c_spi_write(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }",
+                     "/* Выход: false, буфер не считается принятым. */",
+                     "bool board_i2c_spi_read(uint8_t *data, size_t length) { (void)data; (void)length; return false; }"]
+        if bid in ("uart", "can", "radio_link"):
+            stub += ["/* Назначение: host-заглушка; настоящая плата настраивает канал по мануалу. */",
+                     "void board_%s_init(void) { }" % bid,
+                     "/* Выход: false при отсутствии настоящей связи. */",
+                     "bool board_%s_send(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }" % bid,
+                     "/* Выход: false, кадр не выдумывается. */",
+                     "bool board_%s_receive(uint8_t *data, size_t length) { (void)data; (void)length; return false; }" % bid]
     stub.append("")
     files = {"Config/config.h": "\n".join(cfg),
              "Board/board_api.h": "\n".join(board),
@@ -572,6 +715,43 @@ state_machine_state_t state_machine_get_state(void);
 
 #endif
 """
+    for bid in bricks:
+        if bid in ("dac_output", "relay_output", "motor_output", "smps_power", "foc_motor"):
+            guard = bid.upper() + "_H"
+            files["App/%s.h" % bid] = """/* Назначение: контракт выхода %s до платы.
+   Входы: enable, разрешение состояния, значение и его края из ТЗ.
+   Выходы: применённая команда и is_enabled.
+   Безопасное состояние: enable=false и безопасное значение из init;
+   запрещённое состояние и авария дают то же самое.
+   Почему: края и безопасное значение это цифры ТЗ, драйвер и пины
+   остаются платой; значение за краями ограничивается, не заворачивается. */
+#ifndef %s
+#define %s
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    bool enable;       /* явная команда включить */
+    bool permitted;    /* состояние разрешает выход, аварии нет */
+    int32_t value;     /* значение: реле 0/1, мотор скорость со знаком, DAC код */
+    int32_t min_value; /* нижний край из ТЗ */
+    int32_t max_value; /* верхний край из ТЗ */
+} %s_command_t;
+
+/* Назначение: запомнить безопасное значение и сразу отдать его плате
+   с enable=false; выход не прыгает при reset. */
+bool %s_init(int32_t safe_value);
+/* Назначение: ограничить значение краями min/max. */
+int32_t %s_clamp_value(int32_t value, int32_t min_value, int32_t max_value);
+/* Назначение: применить команду; min>max это ошибка ТЗ и отказ без платы;
+   enable=false или permitted=false дают безопасное состояние. */
+bool %s_apply(%s_command_t command);
+/* Назначение: true только после успешного включения платой. */
+bool %s_is_enabled(void);
+
+#endif
+""" % (bid, guard, guard, bid, bid, bid, bid, bid, bid)
     if "pwm_output" in bricks:
         files["App/pwm_output.h"] = """/* Назначение: контракт PWM-логики до платы.
    Входы: частота, скважность, enable и valid. Выходы: применённая команда.
@@ -749,12 +929,374 @@ void hmi_show(uint8_t state_code, bool fault);
 
 #endif
 """
+    if "heater_output" in bricks:
+        files["App/heater_output.h"] = """/* Назначение: контракт медленного PWM нагревателя.
+   Входы: время millis, скважность 0..100, enabled, valid.
+   Выходы: нагреватель включён только внутри своей доли периода.
+   Безопасное состояние: выключен при недостоверности, запрете и вне доли.
+   Почему: период HEATER_PERIOD_S из ТЗ, watchdog здесь не кормится.
+   Плата: каждое init и update обязано вызвать
+   board_heater_output_apply(enable, value) из Board/board_api.h.
+   Состояние только в переменных без вызова платы не засчитывается.
+   Фаза абсолютная: now_ms по модулю периода, не от первого вызова. */
+#ifndef HEATER_OUTPUT_H
+#define HEATER_OUTPUT_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+/* Назначение: сброс в выключенное состояние, плата получает
+   board_heater_output_apply(false, 0). */
+void heater_output_init(void);
+/* Таблица: valid=false или duty>100 -> выкл, возврат false.
+   enabled=false или duty=0 -> выкл, возврат true.
+   Иначе фаза = now_ms по модулю периода; включён, пока фаза меньше
+   duty процентов периода. Плата вызывается при каждом update:
+   board_heater_output_apply(включён, включён ? 100 : 0).
+   Если плата вернула false, нагреватель включённым не считается
+   и update возвращает false. */
+bool heater_output_update(uint32_t now_ms, uint8_t duty_percent,
+                          bool enabled, bool valid);
+/* Назначение: true только если нагреватель сейчас реально включён.
+   Возвращает сохранённое состояние, плату НЕ вызывает: запрос состояния
+   не имеет права включать нагреватель. */
+bool heater_output_is_on(void);
+
+#endif
+"""
+    if "protection_interlock" in bricks:
+        files["App/protection_interlock.h"] = """/* Назначение: независимая защита: предел режет драйвер вне регулятора.
+   Входы: защищаемая величина, её valid, предел из ТЗ, явный сброс.
+   Выходы: tripped, driver_allowed и причина.
+   Безопасное состояние: драйвер запрещён при превышении, обрыве датчика
+   и до первой достоверной величины ниже предела.
+   Почему: защита не ждёт медленный фильтр управления и не сбрасывается
+   сама, когда величина вернулась в норму. */
+#ifndef PROTECTION_INTERLOCK_H
+#define PROTECTION_INTERLOCK_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef enum {
+    PROTECTION_OK = 0,
+    PROTECTION_NOT_READY,
+    PROTECTION_OVER_LIMIT,
+    PROTECTION_INVALID,
+    PROTECTION_BOARD_REFUSED
+} protection_reason_t;
+
+typedef struct {
+    bool tripped;         /* авария защёлкнута, нужен явный сброс */
+    bool driver_allowed;  /* true только если плата приняла разрешение */
+    protection_reason_t reason;
+} protection_result_t;
+
+/* Назначение: драйвер запрещён, причина NOT_READY, плата получает false. */
+void protection_interlock_init(void);
+/* Таблица: !valid -> tripped, INVALID, драйвер запрещён.
+   valid && value >= limit -> tripped, OVER_LIMIT, драйвер запрещён.
+   valid && value < limit && tripped && !reset_request -> tripped держится.
+   valid && value < limit && tripped && reset_request -> сброс, OK.
+   valid && value < limit && !tripped -> OK, драйвер разрешён.
+   Плата вызывается при каждом update; если она вернула false при
+   разрешении, driver_allowed=false и причина BOARD_REFUSED, но
+   защёлки нет: следующий update повторяет попытку. */
+protection_result_t protection_interlock_update(int32_t value, bool valid,
+                                                int32_t limit,
+                                                bool reset_request);
+/* Назначение: защёлкнута ли авария; плату не вызывает. */
+bool protection_interlock_is_tripped(void);
+
+#endif
+"""
+    if "filter_tau" in bricks:
+        files["App/filter_tau.h"] = """/* Назначение: экспоненциальный фильтр измерения с постоянной tau.
+   Входы: значение, valid, dt и tau в миллисекундах из ТЗ.
+   Выходы: отфильтрованное значение, valid, признак насыщения.
+   Безопасное состояние: при недостоверном входе выход недостоверен,
+   старая память сброшена и не выдаётся за свежее измерение.
+   Почему: целые числа и int64 внутри, float и переполнение запрещены;
+   защита этот фильтр не использует, у неё быстрый канал. */
+#ifndef FILTER_TAU_H
+#define FILTER_TAU_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    int32_t value;    /* отфильтрованное значение в единицах входа */
+    bool valid;       /* false при недостоверном входе */
+    bool saturated;   /* true, если вход на краю int32: возможен рельс датчика */
+} filter_tau_result_t;
+
+/* Назначение: сброс памяти фильтра, следующего значения ещё нет. */
+void filter_tau_init(void);
+/* Таблица: !valid -> {последнее значение или 0, false, false}, память сброшена.
+   valid и первое значение после init/invalid -> значение как есть.
+   valid и tau_ms=0 -> значение как есть.
+   Иначе value += (input - value) * dt_ms / (tau_ms + dt_ms),
+   деление целочисленное к нулю, промежуточно int64.
+   dt_ms=0 -> значение не меняется. */
+filter_tau_result_t filter_tau_update(int32_t input, bool valid,
+                                      uint32_t dt_ms, uint32_t tau_ms);
+
+#endif
+"""
+    if "logger" in bricks:
+        files["App/logger.h"] = """/* Назначение: кольцевой журнал событий в памяти.
+   Входы: время, код и значение записи. Выходы: записи по порядку,
+   счётчик потерь при переполнении.
+   Безопасное состояние: переполнение перезаписывает самую старую запись
+   и помечается потерей, запись никогда не блокирует управление.
+   Почему: фиксированный буфер без malloc; сбой питания и носитель это
+   storage, здесь только очередь до записи. */
+#ifndef LOGGER_H
+#define LOGGER_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#define LOGGER_CAPACITY (32u)
+
+typedef struct {
+    uint32_t time_ms;
+    uint16_t code;
+    int32_t value;
+} logger_record_t;
+
+/* Назначение: пустой журнал, потерь нет. */
+void logger_init(void);
+/* Назначение: добавить запись; при переполнении старая теряется и
+   счётчик потерь растёт. Возвращает false, если запись вытеснила старую. */
+bool logger_push(uint32_t time_ms, uint16_t code, int32_t value);
+/* Назначение: число записей сейчас, не больше LOGGER_CAPACITY. */
+uint32_t logger_count(void);
+/* Назначение: сколько записей потеряно переполнением с init. */
+uint32_t logger_lost(void);
+/* Назначение: запись по индексу от самой старой; false вне диапазона. */
+bool logger_get(uint32_t index, logger_record_t *record);
+
+#endif
+"""
+    if "adc_sensor" in bricks:
+        files["App/adc_sensor.h"] = """/* Назначение: опрос ADC-датчика с периодом и проверкой рельсов.
+   Входы: время millis, канал, допустимый сырой диапазон из ТЗ/платы.
+   Выходы: сырое значение, valid и возраст последнего хорошего измерения.
+   Безопасное состояние: обрыв, короткое и отказ платы дают valid=false,
+   старое значение свежим не притворяется.
+   Почему: период SENSOR_PERIOD_MS из ТЗ; пересчёт в физические единицы
+   делает вызывающий по калибровке ТЗ, здесь только достоверность. */
+#ifndef ADC_SENSOR_H
+#define ADC_SENSOR_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    int32_t raw;      /* последнее хорошее сырое значение, иначе 0/старое */
+    bool valid;       /* последнее чтение успешно и внутри диапазона */
+    uint32_t age_ms;  /* возраст хорошего измерения; UINT32_MAX если не было */
+} adc_sensor_result_t;
+
+/* Назначение: сброс: измерения ещё не было, valid=false. */
+void adc_sensor_init(void);
+/* Таблица: raw_min > raw_max -> valid=false, плату не вызывать.
+   Первый вызов или прошло >= SENSOR_PERIOD_MS от попытки ->
+   board_adc_read(channel, &raw): отказ платы или raw вне
+   [raw_min, raw_max] -> valid=false; иначе valid=true, возраст 0.
+   Раньше периода плату не дёргать: вернуть прошлое состояние,
+   age_ms пересчитать от последнего хорошего измерения. */
+adc_sensor_result_t adc_sensor_update(uint32_t now_ms, uint8_t channel,
+                                      int32_t raw_min, int32_t raw_max);
+
+#endif
+"""
+    if "rtc_sleep" in bricks:
+        files["App/rtc_sleep.h"] = """/* Назначение: сон и причина пробуждения.
+   Входы: подтверждение, что выходы уже безопасны.
+   Выходы: причина пробуждения и успех ухода в сон.
+   Безопасное состояние: в сон уходим только с выключенными выходами;
+   неизвестная причина это не событие и не время.
+   Почему: ток сна это замер на стенде и цифра ТЗ, здесь только порядок:
+   сначала безопасные выходы, потом сон. */
+#ifndef RTC_SLEEP_H
+#define RTC_SLEEP_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef enum {
+    RTC_WAKE_UNKNOWN = 0, /* причина неизвестна или плата отказала */
+    RTC_WAKE_TIME = 1,    /* пробуждение по времени */
+    RTC_WAKE_EVENT = 2    /* пробуждение по событию */
+} rtc_wake_reason_t;
+
+/* Назначение: прочитать причину пробуждения у платы; отказ и чужой код
+   дают RTC_WAKE_UNKNOWN. */
+rtc_wake_reason_t rtc_sleep_wake_reason(void);
+/* Назначение: уйти в сон; outputs_safe=false запрещает сон без платы. */
+bool rtc_sleep_enter(bool outputs_safe);
+
+#endif
+"""
+    if "oscilloscope_capture" in bricks:
+        files["App/oscilloscope_capture.h"] = """/* Назначение: захват буфера отсчётов по триггеру.
+   Входы: буфер, длина и уровень триггера из ТЗ.
+   Выходы: успех захвата и состояние захвата.
+   Безопасное состояние: захват остановлен, вход объект не нагружает.
+   Почему: масштаб времени и напряжения это плата и ТЗ; здесь только
+   достоверность: нет триггера, нет буфера, успех не выдумывается. */
+#ifndef OSCILLOSCOPE_CAPTURE_H
+#define OSCILLOSCOPE_CAPTURE_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* Назначение: сброс в остановленное состояние через плату. */
+void oscilloscope_capture_init(void);
+/* Назначение: захватить length отсчётов по уровню триггера; NULL и
+   нулевая длина запрещены без платы. */
+bool oscilloscope_capture_run(int32_t *samples, size_t length,
+                              int32_t trigger_level);
+/* Назначение: остановить захват через плату. */
+void oscilloscope_capture_stop(void);
+/* Назначение: true только после успешного захвата и до остановки. */
+bool oscilloscope_capture_is_running(void);
+
+#endif
+"""
+    if "encoder" in bricks:
+        files["App/encoder.h"] = """/* Назначение: счёт энкодера с проверкой достоверности.
+   Входы: время millis и предельный шаг счёта за период опроса из ТЗ
+   (максимальная частота фронтов, умноженная на период).
+   Выходы: счёт, шаг с прошлого опроса, valid и возраст.
+   Безопасное состояние: потеря счёта или невозможный скачок дают
+   valid=false, движение запрещено до новой привязки.
+   Почему: дребезг на месте это шаг туда-сюда, он достоверен;
+   скачок больше физического предела означает потерю фронтов. */
+#ifndef ENCODER_H
+#define ENCODER_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    int32_t count;    /* последний достоверный счёт */
+    int32_t delta;    /* шаг с прошлого достоверного опроса, знак это направление */
+    bool valid;       /* счёт достоверен прямо сейчас */
+    uint32_t age_ms;  /* возраст достоверного счёта; UINT32_MAX если не было */
+} encoder_result_t;
+
+/* Назначение: сброс, привязки ещё нет, valid=false. */
+void encoder_init(void);
+/* Назначение: опрос платы; первый достоверный счёт это привязка с delta=0;
+   скачок больше max_delta по модулю и отказ платы сбрасывают привязку. */
+encoder_result_t encoder_update(uint32_t now_ms, int32_t max_delta);
+
+#endif
+"""
+    if "pulse_capture" in bricks:
+        files["App/pulse_capture.h"] = """/* Назначение: частота по периоду импульсов с проверкой свежести.
+   Входы: время millis, тайм-аут пропадания и края периода из ТЗ.
+   Выходы: период, частота в миллигерцах, valid и возраст импульса.
+   Безопасное состояние: нет импульсов дольше тайм-аута, valid=false,
+   старое значение свежим не притворяется.
+   Почему: период вне краёв ТЗ это помеха или переполнение таймера,
+   такое измерение не принимается и свежесть не обновляет. */
+#ifndef PULSE_CAPTURE_H
+#define PULSE_CAPTURE_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef struct {
+    uint32_t period_us;        /* последний принятый период, мкс */
+    uint32_t frequency_millihz; /* 1000000000 / period_us, миллигерцы */
+    bool valid;                /* импульс свежий и период внутри краёв */
+    uint32_t age_ms;           /* возраст импульса; UINT32_MAX если не было */
+} pulse_capture_result_t;
+
+/* Назначение: сброс, импульсов ещё не было, valid=false. */
+void pulse_capture_init(void);
+/* Назначение: опрос платы; новый период внутри краёв обновляет свежесть;
+   min_period_us > max_period_us или min равен 0 это ошибка ТЗ, valid=false. */
+pulse_capture_result_t pulse_capture_update(uint32_t now_ms,
+                                            uint32_t timeout_ms,
+                                            uint32_t min_period_us,
+                                            uint32_t max_period_us);
+
+#endif
+"""
+    for bid in bricks:
+        if bid in ("can", "uart", "radio_link"):
+            guard = bid.upper() + "_H"
+            max_note = (" Длина кадра не больше 8 байт классического CAN."
+                        if bid == "can" else "")
+            files["App/%s.h" % bid] = """/* Назначение: контракт канала %s до платы и свежесть связи.
+   Входы: буферы, длина и время millis. Выходы: успех обмена и link_alive.
+   Безопасное состояние: нет свежего кадра дольше тайм-аута ТЗ, связь
+   считается потерянной и старая команда не действует.
+   Почему: скорость, ID и протокол это цифры ТЗ и плата; здесь только
+   достоверность и возраст последнего принятого кадра.%s */
+#ifndef %s
+#define %s
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* Назначение: инициализация канала через плату, свежего кадра ещё нет. */
+void %s_init(void);
+/* Назначение: отправить кадр; NULL и нулевая длина запрещены. */
+bool %s_send(const uint8_t *data, size_t length);
+/* Назначение: принять кадр; успех записывает время свежести now_ms,
+   отказ платы свежесть не обновляет. */
+bool %s_receive(uint32_t now_ms, uint8_t *data, size_t length);
+/* Назначение: true, только если кадр принимался и его возраст
+   не больше timeout_ms из ТЗ. */
+bool %s_link_alive(uint32_t now_ms, uint32_t timeout_ms);
+
+#endif
+""" % (bid, max_note, guard, guard, bid, bid, bid, bid)
+    if "i2c_spi" in bricks:
+        files["App/i2c_spi.h"] = """/* Назначение: контракт шины I2C/SPI до платы.
+   Входы: буферы и длина от App. Выходы: true только при успешном обмене.
+   Безопасное состояние: false, принятые данные не считаются достоверными.
+   Почему: одна шина на проект; скорость и адрес это цифры ТЗ, регистры это плата. */
+#ifndef I2C_SPI_H
+#define I2C_SPI_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* Назначение: инициализация шины через плату. */
+void i2c_spi_init(void);
+/* Назначение: отправить данные; пустой буфер и нулевая длина запрещены. */
+bool i2c_spi_send(const uint8_t *data, size_t length);
+/* Назначение: принять данные; пустой буфер и нулевая длина запрещены. */
+bool i2c_spi_receive(uint8_t *data, size_t length);
+
+#endif
+"""
     if "state_machine" in bricks:
         pwm_fields = ""
         if "pwm_output" in bricks:
             pwm_fields = """    uint32_t pwm_frequency_hz; /* команда из сохранённых настроек вызывающего, Гц */
     uint8_t pwm_duty_percent;  /* команда из сохранённых настроек вызывающего, 0..100 */
 """
+        if "heater_output" in bricks:
+            pwm_fields += """    uint8_t heater_duty_percent; /* команда контура управления вызывающего, 0..100 */
+"""
+        if "protection_interlock" in bricks:
+            pwm_fields += """    int32_t protection_value; /* защищаемая величина быстрым каналом, единицы ТЗ */
+    int32_t protection_limit; /* предел из ТЗ, те же единицы; >= предела авария */
+    bool protection_valid;    /* датчик защиты достоверен и свеж */
+    bool protection_reset_request; /* явный сброс защёлкнутой защиты */
+"""
+        pwm_fields += app_extra_integration(bricks)["fields"]
         diagnostic_codes = ""
         if "diagnostics" in bricks:
             diagnostic_codes = """
@@ -1193,10 +1735,501 @@ int main(void) {
     return failures ? 1 : 0;
 }
 '''
+    if base == "heater_output.c":
+        return common + r'''
+#include "config.h"
+#include "heater_output.h"
+extern int board_heater_calls;
+extern bool board_heater_last_enable;
+extern bool board_heater_result;
+extern int board_watchdog_kicks;
+int main(void) {
+    const uint32_t period_ms = (uint32_t)HEATER_PERIOD_S * 1000u;
+    board_heater_result = true;
+    heater_output_init();
+    CHECK(!heater_output_is_on() && !board_heater_last_enable,
+          "init: нагреватель обязан быть выключен");
+    CHECK(heater_output_update(0, 50, true, true) &&
+          heater_output_is_on() && board_heater_last_enable,
+          "начало периода duty=50: ожидалось включение");
+    CHECK(heater_output_update(period_ms / 2u - 1u, 50, true, true) &&
+          heater_output_is_on(),
+          "конец включённой доли: ожидалось ещё включено");
+    CHECK(heater_output_update(period_ms / 2u, 50, true, true) &&
+          !heater_output_is_on() && !board_heater_last_enable,
+          "граница доли duty=50: ожидалось выключение");
+    CHECK(heater_output_update(period_ms, 50, true, true) &&
+          heater_output_is_on(),
+          "новый период: ожидалось включение снова");
+    CHECK(heater_output_update(period_ms, 0, true, true) &&
+          !heater_output_is_on() && !board_heater_last_enable,
+          "duty=0: ожидалось выключение");
+    CHECK(heater_output_update(period_ms, 100, true, true) &&
+          heater_output_is_on(),
+          "duty=100: ожидалось включение весь период");
+    CHECK(heater_output_update(period_ms, 50, false, true) &&
+          !heater_output_is_on() && !board_heater_last_enable,
+          "enabled=false: ожидалось выключение");
+    CHECK(heater_output_update(period_ms, 50, true, true) &&
+          heater_output_is_on(),
+          "повторное включение перед invalid: ожидалось включено");
+    CHECK(!heater_output_update(period_ms, 50, true, false) &&
+          !heater_output_is_on() && !board_heater_last_enable,
+          "valid=false: ожидались отказ и выключение");
+    CHECK(!heater_output_update(period_ms, 101, true, true) &&
+          !heater_output_is_on(),
+          "duty>100: ожидались отказ и выключение");
+    board_heater_result = false;
+    CHECK(!heater_output_update(period_ms, 50, true, true) &&
+          !heater_output_is_on(),
+          "плата отказала: включённым считаться нельзя");
+    CHECK(board_watchdog_kicks == 0,
+          "watchdog: нагреватель кормить его не имеет права");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "protection_interlock.c":
+        return common + r'''
+#include "protection_interlock.h"
+extern int board_protection_calls;
+extern bool board_protection_last_enable;
+extern bool board_protection_result;
+extern int board_watchdog_kicks;
+int main(void) {
+    protection_result_t r;
+    board_protection_result = true;
+    protection_interlock_init();
+    CHECK(!board_protection_last_enable && !protection_interlock_is_tripped(),
+          "init: драйвер запрещён, защёлки ещё нет");
+    r = protection_interlock_update(50, true, 100, false);
+    CHECK(!r.tripped && r.driver_allowed && r.reason == PROTECTION_OK &&
+          board_protection_last_enable,
+          "норма ниже предела: драйвер разрешён платой");
+    r = protection_interlock_update(99, true, 100, false);
+    CHECK(r.driver_allowed, "предел минус единица: ещё норма");
+    r = protection_interlock_update(100, true, 100, false);
+    CHECK(r.tripped && !r.driver_allowed &&
+          r.reason == PROTECTION_OVER_LIMIT && !board_protection_last_enable,
+          "значение равно пределу: авария и запрет драйвера");
+    r = protection_interlock_update(0, true, 100, false);
+    CHECK(r.tripped && !r.driver_allowed && protection_interlock_is_tripped(),
+          "величина вернулась в норму без сброса: защёлка держится");
+    r = protection_interlock_update(100, true, 100, true);
+    CHECK(r.tripped && !r.driver_allowed,
+          "сброс при превышении: защёлка не снимается");
+    r = protection_interlock_update(0, true, 100, true);
+    CHECK(!r.tripped && r.driver_allowed && r.reason == PROTECTION_OK,
+          "явный сброс в норме: драйвер снова разрешён");
+    r = protection_interlock_update(0, false, 100, false);
+    CHECK(r.tripped && !r.driver_allowed &&
+          r.reason == PROTECTION_INVALID && !board_protection_last_enable,
+          "обрыв датчика защиты: авария и запрет драйвера");
+    r = protection_interlock_update(0, false, 100, true);
+    CHECK(r.tripped, "сброс при недостоверном датчике запрещён");
+    r = protection_interlock_update(0, true, 100, true);
+    CHECK(!r.tripped && r.driver_allowed, "датчик жив и сброс явный: норма");
+    board_protection_result = false;
+    r = protection_interlock_update(0, true, 100, false);
+    CHECK(!r.tripped && !r.driver_allowed &&
+          r.reason == PROTECTION_BOARD_REFUSED,
+          "плата отказала: разрешение не выдумывается, защёлки нет");
+    board_protection_result = true;
+    r = protection_interlock_update(0, true, 100, false);
+    CHECK(r.driver_allowed, "плата снова принимает: повторная попытка успешна");
+    CHECK(board_watchdog_kicks == 0, "watchdog: защита его не кормит");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "filter_tau.c":
+        return common + r'''
+#include "filter_tau.h"
+int main(void) {
+    filter_tau_result_t r;
+    filter_tau_init();
+    r = filter_tau_update(100, false, 100, 100);
+    CHECK(!r.valid && r.value == 0, "invalid до первого: недостоверно, не выдумка");
+    r = filter_tau_update(0, true, 100, 100);
+    CHECK(r.valid && r.value == 0 && !r.saturated, "первое значение как есть");
+    r = filter_tau_update(100, true, 100, 100);
+    CHECK(r.valid && r.value == 50, "скачок dt=tau: половина пути");
+    r = filter_tau_update(100, true, 100, 100);
+    CHECK(r.value == 75, "скачок второй шаг: три четверти");
+    r = filter_tau_update(100, true, 0, 100);
+    CHECK(r.value == 75, "dt=0: значение не меняется");
+    r = filter_tau_update(-100, true, 100, 0);
+    CHECK(r.value == -100, "tau=0: значение как есть");
+    r = filter_tau_update(500, false, 100, 100);
+    CHECK(!r.valid && r.value == -100, "invalid: выход недостоверен");
+    r = filter_tau_update(500, true, 100, 100);
+    CHECK(r.valid && r.value == 500, "после invalid старая память не тянет");
+    filter_tau_init();
+    r = filter_tau_update(INT32_MAX, true, 100, 100);
+    CHECK(r.value == INT32_MAX && r.saturated, "край int32: насыщение помечено");
+    r = filter_tau_update(INT32_MIN, true, 100, 100);
+    CHECK(r.value == 0 && r.saturated, "полный перепад без переполнения int64");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "logger.c":
+        return common + r'''
+#include "logger.h"
+int main(void) {
+    logger_record_t rec;
+    logger_init();
+    CHECK(logger_count() == 0 && logger_lost() == 0, "init: пусто, потерь нет");
+    CHECK(!logger_get(0, &rec), "get из пустого: false");
+    CHECK(logger_push(10, 1, -5), "первая запись без потери");
+    CHECK(logger_push(20, 2, 7), "вторая запись без потери");
+    CHECK(logger_count() == 2, "count после двух записей");
+    CHECK(logger_get(0, &rec) && rec.time_ms == 10 && rec.code == 1 &&
+          rec.value == -5, "самая старая запись первой");
+    CHECK(logger_get(1, &rec) && rec.time_ms == 20 && rec.code == 2,
+          "вторая запись по порядку");
+    CHECK(!logger_get(2, &rec) && !logger_get(0, NULL),
+          "get вне диапазона и NULL: false");
+    logger_init();
+    for (uint32_t i = 0; i < LOGGER_CAPACITY; i++) {
+        CHECK(logger_push(i, (uint16_t)i, (int32_t)i), "заполнение без потери");
+    }
+    CHECK(logger_count() == LOGGER_CAPACITY && logger_lost() == 0,
+          "полный буфер без потерь");
+    CHECK(!logger_push(1000, 99, 99), "переполнение: push честно говорит о потере");
+    CHECK(logger_count() == LOGGER_CAPACITY && logger_lost() == 1,
+          "переполнение: count на пределе, потеря посчитана");
+    CHECK(logger_get(0, &rec) && rec.time_ms == 1,
+          "переполнение: вытеснена самая старая");
+    CHECK(logger_get(LOGGER_CAPACITY - 1, &rec) && rec.time_ms == 1000 &&
+          rec.code == 99, "переполнение: новая запись последняя");
+    CHECK(!logger_push(1001, 100, 100) && logger_lost() == 2,
+          "второе переполнение: потери растут");
+    logger_init();
+    CHECK(logger_count() == 0 && logger_lost() == 0, "init сбрасывает потери");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "adc_sensor.c":
+        return common + r'''
+#include "config.h"
+#include "adc_sensor.h"
+extern int board_adc_calls;
+extern uint8_t board_adc_last_channel;
+extern int32_t board_adc_value;
+extern bool board_adc_result;
+int main(void) {
+    adc_sensor_result_t r;
+    board_adc_result = true;
+    board_adc_value = 500;
+    adc_sensor_init();
+    r = adc_sensor_update(0, 3, 10, 1000);
+    CHECK(r.valid && r.raw == 500 && r.age_ms == 0 &&
+          board_adc_calls == 1 && board_adc_last_channel == 3,
+          "первое чтение: значение, канал и возраст 0");
+    board_adc_value = 600;
+    r = adc_sensor_update(SENSOR_PERIOD_MS - 1u, 3, 10, 1000);
+    CHECK(r.valid && r.raw == 500 && r.age_ms == SENSOR_PERIOD_MS - 1u &&
+          board_adc_calls == 1,
+          "раньше периода: плату не дёргать, возраст честный");
+    r = adc_sensor_update(SENSOR_PERIOD_MS, 3, 10, 1000);
+    CHECK(r.valid && r.raw == 600 && r.age_ms == 0 && board_adc_calls == 2,
+          "период прошёл: новое чтение");
+    board_adc_value = 1000;
+    r = adc_sensor_update(2u * SENSOR_PERIOD_MS, 3, 10, 1000);
+    CHECK(r.valid && r.raw == 1000, "верхний край диапазона включительно");
+    board_adc_value = 1001;
+    r = adc_sensor_update(3u * SENSOR_PERIOD_MS, 3, 10, 1000);
+    CHECK(!r.valid && r.age_ms == SENSOR_PERIOD_MS,
+          "выше диапазона: короткое/рельс, valid=false");
+    board_adc_value = 9;
+    r = adc_sensor_update(4u * SENSOR_PERIOD_MS, 3, 10, 1000);
+    CHECK(!r.valid, "ниже диапазона: обрыв/рельс, valid=false");
+    board_adc_result = false;
+    board_adc_value = 500;
+    r = adc_sensor_update(5u * SENSOR_PERIOD_MS, 3, 10, 1000);
+    CHECK(!r.valid && r.age_ms == 3u * SENSOR_PERIOD_MS,
+          "плата отказала: valid=false, возраст от хорошего");
+    board_adc_result = true;
+    r = adc_sensor_update(6u * SENSOR_PERIOD_MS, 3, 1000, 10);
+    CHECK(!r.valid, "диапазон перевёрнут: valid=false");
+    adc_sensor_init();
+    board_adc_result = false;
+    r = adc_sensor_update(0, 0, 10, 1000);
+    CHECK(!r.valid && r.age_ms == UINT32_MAX,
+          "хорошего измерения не было: возраст UINT32_MAX");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "rtc_sleep.c":
+        return common + r'''
+#include "rtc_sleep.h"
+extern int board_rtc_reason_calls;
+extern uint8_t board_rtc_reason_value;
+extern bool board_rtc_reason_result;
+extern int board_rtc_sleep_calls;
+extern bool board_rtc_sleep_result;
+int main(void) {
+    board_rtc_reason_result = true;
+    board_rtc_reason_value = 1;
+    CHECK(rtc_sleep_wake_reason() == RTC_WAKE_TIME, "пробуждение по времени");
+    board_rtc_reason_value = 2;
+    CHECK(rtc_sleep_wake_reason() == RTC_WAKE_EVENT, "пробуждение по событию");
+    board_rtc_reason_value = 9;
+    CHECK(rtc_sleep_wake_reason() == RTC_WAKE_UNKNOWN, "чужой код это неизвестно");
+    board_rtc_reason_result = false;
+    board_rtc_reason_value = 2;
+    CHECK(rtc_sleep_wake_reason() == RTC_WAKE_UNKNOWN,
+          "плата отказала: причина не выдумывается");
+    board_rtc_sleep_result = true;
+    CHECK(!rtc_sleep_enter(false) && board_rtc_sleep_calls == 0,
+          "выходы не безопасны: в сон нельзя и плата не тронута");
+    CHECK(rtc_sleep_enter(true) && board_rtc_sleep_calls == 1,
+          "выходы безопасны: сон через плату");
+    board_rtc_sleep_result = false;
+    CHECK(!rtc_sleep_enter(true), "плата отказала: сон не выдумывать");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "oscilloscope_capture.c":
+        return common + r'''
+#include "oscilloscope_capture.h"
+extern int board_scope_capture_calls;
+extern int board_scope_stop_calls;
+extern size_t board_scope_last_length;
+extern int32_t board_scope_last_trigger;
+extern bool board_scope_result;
+int main(void) {
+    int32_t samples[4] = {0, 0, 0, 0};
+    board_scope_result = true;
+    oscilloscope_capture_init();
+    CHECK(board_scope_stop_calls == 1, "init: захват остановлен через плату");
+    CHECK(!oscilloscope_capture_is_running(), "init: захват не идёт");
+    CHECK(!oscilloscope_capture_run(NULL, 4, 10) &&
+          board_scope_capture_calls == 0, "NULL буфер: отказ без платы");
+    CHECK(!oscilloscope_capture_run(samples, 0, 10) &&
+          board_scope_capture_calls == 0, "длина 0: отказ без платы");
+    CHECK(oscilloscope_capture_run(samples, 4, 10) &&
+          board_scope_last_length == 4 && board_scope_last_trigger == 10 &&
+          samples[0] == 10, "триггер: буфер и уровень дошли до платы");
+    CHECK(oscilloscope_capture_is_running(), "захват идёт после успеха платы");
+    oscilloscope_capture_stop();
+    CHECK(board_scope_stop_calls == 2 && !oscilloscope_capture_is_running(),
+          "стоп: захват остановлен, вход не нагружает");
+    board_scope_result = false;
+    CHECK(!oscilloscope_capture_run(samples, 4, 10),
+          "триггер не сработал: успех не выдумывать");
+    CHECK(!oscilloscope_capture_is_running(), "отказ платы: захват не идёт");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "encoder.c":
+        return common + r'''
+#include "encoder.h"
+extern int board_encoder_calls;
+extern int32_t board_encoder_count;
+extern bool board_encoder_result;
+int main(void) {
+    encoder_result_t r;
+    board_encoder_result = true;
+    encoder_init();
+    board_encoder_count = 100;
+    r = encoder_update(0, 10);
+    CHECK(r.valid && r.count == 100 && r.delta == 0 && r.age_ms == 0,
+          "привязка: первый счёт достоверен, шага ещё нет");
+    board_encoder_count = 105;
+    r = encoder_update(10, 10);
+    CHECK(r.valid && r.delta == 5, "движение вперёд: delta со знаком плюс");
+    board_encoder_count = 103;
+    r = encoder_update(20, 10);
+    CHECK(r.valid && r.delta == -2, "реверс: delta со знаком минус");
+    board_encoder_count = 104;
+    r = encoder_update(30, 10);
+    CHECK(r.valid && r.delta == 1, "дребезг на месте достоверен");
+    board_encoder_count = 500;
+    r = encoder_update(40, 10);
+    CHECK(!r.valid, "невозможный скачок: потеря фронтов, valid=false");
+    board_encoder_count = 502;
+    r = encoder_update(50, 10);
+    CHECK(r.valid && r.count == 502 && r.delta == 0,
+          "новая привязка после потери, delta снова 0");
+    board_encoder_result = false;
+    r = encoder_update(60, 10);
+    CHECK(!r.valid && r.age_ms == 10, "отказ платы: valid=false, возраст растёт");
+    board_encoder_result = true;
+    board_encoder_count = 900;
+    r = encoder_update(70, 10);
+    CHECK(r.valid && r.delta == 0, "после отказа привязка заново, не скачок");
+    return failures ? 1 : 0;
+}
+'''
+    if base == "pulse_capture.c":
+        return common + r'''
+#include "pulse_capture.h"
+extern int board_pulse_calls;
+extern uint32_t board_pulse_period_us;
+extern bool board_pulse_result;
+int main(void) {
+    pulse_capture_result_t r;
+    pulse_capture_init();
+    board_pulse_result = false;
+    r = pulse_capture_update(0, 1000, 100, 100000);
+    CHECK(!r.valid && r.age_ms == UINT32_MAX, "импульсов не было: valid=false");
+    board_pulse_result = true;
+    board_pulse_period_us = 10000;
+    r = pulse_capture_update(100, 1000, 100, 100000);
+    CHECK(r.valid && r.period_us == 10000 && r.frequency_millihz == 100000,
+          "период 10 мс это 100 Гц в миллигерцах");
+    board_pulse_result = false;
+    r = pulse_capture_update(1100, 1000, 100, 100000);
+    CHECK(r.valid && r.age_ms == 1000, "край тайм-аута включительно ещё свежо");
+    r = pulse_capture_update(1101, 1000, 100, 100000);
+    CHECK(!r.valid, "пропадание импульсов: старое значение не свежо");
+    board_pulse_result = true;
+    board_pulse_period_us = 50;
+    r = pulse_capture_update(1200, 1000, 100, 100000);
+    CHECK(!r.valid, "период короче края ТЗ: помеха не принимается");
+    board_pulse_period_us = 200000;
+    r = pulse_capture_update(1300, 1000, 100, 100000);
+    CHECK(!r.valid, "период длиннее края ТЗ: переполнение не принимается");
+    board_pulse_period_us = 20000;
+    r = pulse_capture_update(1400, 1000, 100, 100000);
+    CHECK(r.valid && r.frequency_millihz == 50000, "новый импульс снова достоверен");
+    int before = board_pulse_calls;
+    r = pulse_capture_update(1500, 1000, 0, 100000);
+    CHECK(!r.valid && board_pulse_calls == before,
+          "min равен 0: ошибка ТЗ, плату не вызывать");
+    return failures ? 1 : 0;
+}
+'''
+    if base in ("dac_output.c", "relay_output.c", "motor_output.c", "smps_power.c", "foc_motor.c"):
+        bid = base[:-2]
+        return common + (r'''
+#include "__BID__.h"
+extern int board___BID___calls;
+extern bool board___BID___last_enable;
+extern int32_t board___BID___last_value;
+extern bool board___BID___result;
+int main(void) {
+    __BID___command_t cmd = {true, true, 50, -100, 100};
+    board___BID___result = true;
+    CHECK(__BID___init(7), "init: плата приняла безопасное значение");
+    CHECK(board___BID___calls == 1 && !board___BID___last_enable &&
+          board___BID___last_value == 7,
+          "reset: выход сразу безопасный и не прыгает");
+    CHECK(!__BID___is_enabled(), "init: выход запрещён");
+    CHECK(__BID___clamp_value(-200, -100, 100) == -100, "край снизу");
+    CHECK(__BID___clamp_value(200, -100, 100) == 100, "край сверху");
+    CHECK(__BID___clamp_value(5, -100, 100) == 5, "внутри диапазона без изменений");
+    CHECK(__BID___apply(cmd) && board___BID___last_enable &&
+          board___BID___last_value == 50, "включение: команда дошла до платы");
+    CHECK(__BID___is_enabled(), "включение: is_enabled после успеха платы");
+    cmd.value = 500;
+    CHECK(__BID___apply(cmd) && board___BID___last_value == 100,
+          "значение за краем ограничено, не завернулось");
+    cmd.value = 50; cmd.permitted = false;
+    CHECK(__BID___apply(cmd) && !board___BID___last_enable &&
+          board___BID___last_value == 7,
+          "запрещённое состояние: безопасное значение");
+    CHECK(!__BID___is_enabled(), "запрещённое состояние: выход выключен");
+    cmd.permitted = true; cmd.enable = false;
+    CHECK(__BID___apply(cmd) && !board___BID___last_enable &&
+          board___BID___last_value == 7, "enable=false: безопасное значение");
+    cmd.enable = true; cmd.min_value = 100; cmd.max_value = -100;
+    int before = board___BID___calls;
+    CHECK(!__BID___apply(cmd) && board___BID___calls == before,
+          "min больше max: ошибка ТЗ, плату не трогать");
+    cmd.min_value = -100; cmd.max_value = 100;
+    board___BID___result = false;
+    CHECK(!__BID___apply(cmd), "плата отказала: успех не выдумывать");
+    CHECK(!__BID___is_enabled(), "плата отказала: выход не считается включённым");
+    return failures ? 1 : 0;
+}
+'''.replace("__BID__", bid))
+    if base in ("can.c", "uart.c", "radio_link.c"):
+        bid = base[:-2]
+        too_long = ""
+        if bid == "can":
+            too_long = ("    CHECK(!can_send(tx, 9) && board_can_send_calls == 1,\n"
+                        "          \"send длина 9: классический CAN не больше 8\");\n")
+        return common + (r'''
+#include "__BID__.h"
+extern int board___BID___init_calls;
+extern int board___BID___send_calls;
+extern int board___BID___receive_calls;
+extern size_t board___BID___last_length;
+extern bool board___BID___result;
+int main(void) {
+    const uint8_t tx[3] = {1, 2, 3};
+    uint8_t rx[2] = {0, 0};
+    board___BID___result = true;
+    __BID___init();
+    CHECK(board___BID___init_calls == 1, "init: плата получила инициализацию");
+    CHECK(!__BID___link_alive(0, 1000), "кадра не было: связь не жива");
+    CHECK(!__BID___send(NULL, 3) && board___BID___send_calls == 0,
+          "send NULL: отказ и тишина на плате");
+    CHECK(!__BID___send(tx, 0) && board___BID___send_calls == 0,
+          "send длина 0: отказ и тишина на плате");
+    CHECK(__BID___send(tx, 3) && board___BID___send_calls == 1 &&
+          board___BID___last_length == 3, "send: кадр дошёл до платы");
+__TOO_LONG__    CHECK(!__BID___receive(100, NULL, 2) && board___BID___receive_calls == 0,
+          "receive NULL: отказ и тишина на плате");
+    CHECK(!__BID___receive(100, rx, 0) && board___BID___receive_calls == 0,
+          "receive длина 0: отказ и тишина на плате");
+    CHECK(__BID___receive(100, rx, 2) && rx[0] == 0x5Au,
+          "receive: кадр платы дошёл до вызывающего");
+    CHECK(__BID___link_alive(100, 1000) && __BID___link_alive(1100, 1000),
+          "свежесть: край тайм-аута включительно");
+    CHECK(!__BID___link_alive(1101, 1000),
+          "потеря связи: старая команда не действует");
+    board___BID___result = false;
+    CHECK(!__BID___send(tx, 3), "плата отказала при отправке: успех не выдумывать");
+    CHECK(!__BID___receive(2000, rx, 2), "плата отказала при приёме: кадра нет");
+    CHECK(!__BID___link_alive(2000, 1000),
+          "отказ приёма свежесть не обновляет");
+    return failures ? 1 : 0;
+}
+'''.replace("__BID__", bid).replace("__TOO_LONG__", too_long))
+    if base == "i2c_spi.c":
+        return common + r'''
+#include "i2c_spi.h"
+extern int board_i2c_spi_init_calls;
+extern int board_i2c_spi_write_calls;
+extern int board_i2c_spi_read_calls;
+extern size_t board_i2c_spi_last_length;
+extern bool board_i2c_spi_result;
+int main(void) {
+    const uint8_t tx[3] = {1, 2, 3};
+    uint8_t rx[2] = {0, 0};
+    board_i2c_spi_result = true;
+    i2c_spi_init();
+    CHECK(board_i2c_spi_init_calls == 1,
+          "init: плата обязана получить инициализацию шины");
+    CHECK(!i2c_spi_send(NULL, 3) && board_i2c_spi_write_calls == 0,
+          "send NULL: ожидались отказ и тишина на плате");
+    CHECK(!i2c_spi_send(tx, 0) && board_i2c_spi_write_calls == 0,
+          "send длина 0: ожидались отказ и тишина на плате");
+    CHECK(i2c_spi_send(tx, 3) && board_i2c_spi_write_calls == 1 &&
+          board_i2c_spi_last_length == 3,
+          "send: данные и длина обязаны дойти до платы");
+    CHECK(!i2c_spi_receive(NULL, 2) && board_i2c_spi_read_calls == 0,
+          "receive NULL: ожидались отказ и тишина на плате");
+    CHECK(!i2c_spi_receive(rx, 0) && board_i2c_spi_read_calls == 0,
+          "receive длина 0: ожидались отказ и тишина на плате");
+    CHECK(i2c_spi_receive(rx, 2) && rx[0] == 0x5Au &&
+          board_i2c_spi_read_calls == 1 && board_i2c_spi_last_length == 2,
+          "receive: буфер платы обязан дойти до вызывающего");
+    board_i2c_spi_result = false;
+    CHECK(!i2c_spi_send(tx, 3),
+          "плата отказала при записи: успех выдумывать нельзя");
+    CHECK(!i2c_spi_receive(rx, 2),
+          "плата отказала при чтении: успех выдумывать нельзя");
+    return failures ? 1 : 0;
+}
+'''
     if base == "app.c":
         accepted = accepted or {}
         has_pwm = "App/pwm_output.h" in accepted
+        has_heater = "App/heater_output.h" in accepted
         has_diagnostics = "App/diagnostics.h" in accepted
+        has_protection = "App/protection_interlock.h" in accepted
         has_hmi = "board_hmi_show" in accepted.get("Board/board_api.h", "")
         includes = '#include "app.h"\n'
         if has_pwm:
@@ -1207,16 +2240,35 @@ int main(void) {
                          "extern bool board_pwm_last_enable;\n"
                          "extern bool board_pwm_result;\n"
                          "extern int board_outputs_safe_calls;\n")
+        if has_heater:
+            includes += '#include "heater_output.h"\n'
+            includes += ("extern bool board_heater_last_enable;\n"
+                         "extern int32_t board_heater_last_value;\n"
+                         "extern bool board_heater_result;\n")
+        if has_protection:
+            includes += '#include "protection_interlock.h"\n'
+            includes += ("extern bool board_protection_last_enable;\n"
+                         "extern bool board_protection_result;\n")
         if has_diagnostics:
             includes += '#include "diagnostics.h"\n'
         if has_hmi:
             includes += ("extern int board_hmi_calls;\n"
                          "extern uint8_t board_hmi_last_state_code;\n"
                          "extern bool board_hmi_last_fault;\n")
-        pwm_setup = ""
+        extra = app_extra_integration([h[4:-2] for h in accepted if h.startswith("App/") and h.endswith(".h")])
+        if "SUPPLY_MIN_V" in extra["setup"]:
+            includes += "#include <config.h>" + chr(10)
+        includes += extra["externs"]
+        pwm_setup = extra["setup"] + extra["board_setup"]
         if has_pwm:
-            pwm_setup = ("    in.pwm_frequency_hz = PWM_FREQ_MIN_HZ;\n"
+            pwm_setup += ("    in.pwm_frequency_hz = PWM_FREQ_MIN_HZ;\n"
                          "    in.pwm_duty_percent = 50;\n")
+        if has_heater:
+            pwm_setup += "    in.heater_duty_percent = 50;\n"
+        if has_protection:
+            pwm_setup += ("    in.protection_value = 0;\n"
+                          "    in.protection_limit = 100;\n"
+                          "    in.protection_valid = true;\n")
         diag_decl = "    uint32_t diag_before = 0;\n" if has_diagnostics else ""
         diag_init = ""
         if has_diagnostics:
@@ -1232,6 +2284,9 @@ int main(void) {
         if has_pwm:
             pwm_off = ('    CHECK(!board_pwm_last_enable && !pwm_output_is_enabled(),\n'
                        '          "app вне RUN: PWM должен быть отключён на плате");\n')
+        if has_heater:
+            pwm_off += ('    CHECK(!board_heater_last_enable && !heater_output_is_on(),\n'
+                        '          "app вне RUN: нагреватель должен быть отключён на плате");\n')
         pwm_run = ""
         if has_pwm:
             pwm_run = ('    CHECK(board_pwm_last_enable && pwm_output_is_enabled() &&\n'
@@ -1244,6 +2299,10 @@ int main(void) {
                        '          board_pwm_last_enable && board_pwm_last_duty_percent == 25,\n'
                        '          "app RUN изменение скважности: плата должна получить новое значение");\n'
                        '    in.pwm_duty_percent = 50;\n')
+        if has_heater:
+            pwm_run += ('    CHECK(board_heater_last_enable && heater_output_is_on() &&\n'
+                        '          board_heater_last_value == 100,\n'
+                        '          "app RUN начало периода duty=50: нагреватель обязан включиться на плате");\n')
         diag_run = ""
         if has_diagnostics:
             diag_run = ('    diag_before = diagnostics_count();\n'
@@ -1264,6 +2323,52 @@ int main(void) {
                              '    out = app_update(in);\n'
                              '    CHECK(out.state == STATE_RUN && out.output_enabled && !out.fault,\n'
                              '          "app плата снова принимает PWM: выход снова разрешён");\n')
+        if has_heater:
+            board_failure += ('    board_heater_result = false;\n'
+                              '    out = app_update(in);\n'
+                              '    CHECK(out.state == STATE_RUN && !out.output_enabled && out.fault &&\n'
+                              '          !heater_output_is_on(),\n'
+                              '          "app отказ платы нагревателя: output_enabled=false и fault=true");\n'
+                              '    board_heater_result = true;\n'
+                              '    out = app_update(in);\n'
+                              '    CHECK(out.state == STATE_RUN && out.output_enabled && !out.fault,\n'
+                              '          "app плата снова принимает нагреватель: выход снова разрешён");\n')
+        if has_protection:
+            board_failure += ('    board_protection_result = false;\n'
+                              '    out = app_update(in);\n'
+                              '    CHECK(out.state == STATE_RUN && !out.output_enabled && out.fault,\n'
+                              '          "app плата отказала защите: выход запрещён, fault=true, RUN держится");\n'
+                              '    board_protection_result = true;\n'
+                              '    out = app_update(in);\n'
+                              '    CHECK(out.state == STATE_RUN && out.output_enabled && !out.fault,\n'
+                              '          "app плата снова принимает защиту: выход снова разрешён");\n')
+        protection_trip = ""
+        if has_protection:
+            protection_trip = (
+                '    in.protection_value = 100;\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_FAULT && !out.output_enabled && out.fault &&\n'
+                '          !board_protection_last_enable && protection_interlock_is_tripped(),\n'
+                '          "app защита на пределе: FAULT, драйвер запрещён платой");\n'
+                '    in.protection_value = 0;\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_FAULT && !out.output_enabled,\n'
+                '          "app защита без сброса: FAULT держится в норме");\n'
+                '    in.protection_reset_request = true; in.reset_request = true;\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_OFF && !out.output_enabled &&\n'
+                '          !protection_interlock_is_tripped(),\n'
+                '          "app явный сброс защиты: OFF, не RUN");\n'
+                '    in = good();\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_IDLE, "app после сброса защиты: IDLE");\n'
+                '    in.start_request = true;\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_CONFIRM, "app после сброса защиты: CONFIRM");\n'
+                '    in.confirm = true;\n'
+                '    out = app_update(in);\n'
+                '    CHECK(out.state == STATE_RUN && out.output_enabled && !out.fault,\n'
+                '          "app после сброса защиты: RUN только через подтверждение");\n')
         diag_fault = ""
         if has_diagnostics:
             diag_fault = ('    diag_before = diagnostics_count();\n')
@@ -1314,7 +2419,7 @@ __PWM_OFF__    in.confirm = true;
     out = app_update(in);
     CHECK(out.state == STATE_RUN && out.output_enabled && !out.fault,
           "app confirm: ожидались RUN, разрешённый выход и нет аварии");
-__PWM_RUN____DIAG_RUN____HMI_RUN____BOARD_FAILURE____DIAG_FAULT__    in.fault = true;
+__PWM_RUN____DIAG_RUN____HMI_RUN____BOARD_FAILURE____PROTECTION_TRIP____DIAG_FAULT__    in.fault = true;
     out = app_update(in);
     CHECK(out.state == STATE_FAULT && !out.output_enabled && out.fault,
           "app fault: ожидались FAULT, запрещённый выход и fault=true");
@@ -1340,6 +2445,7 @@ __PWM_OFF____DIAG_RESET_CHECK__    return failures ? 1 : 0;
                     .replace("__DIAG_RUN__", diag_run)
                     .replace("__HMI_RUN__", hmi_run)
                     .replace("__BOARD_FAILURE__", board_failure)
+                    .replace("__PROTECTION_TRIP__", protection_trip)
                     .replace("__DIAG_FAULT__", diag_fault)
                     .replace("__DIAG_FAULT_CHECK__", diag_fault_check)
                     .replace("__HMI_FAULT__", hmi_fault)
@@ -1364,10 +2470,28 @@ int board_watchdog_kicks;
 int board_hmi_calls;
 uint8_t board_hmi_last_state_code;
 bool board_hmi_last_fault;
+int board_i2c_spi_init_calls;
+int board_i2c_spi_write_calls;
+int board_i2c_spi_read_calls;
+size_t board_i2c_spi_last_length;
+bool board_i2c_spi_result = true;
+int board_heater_calls;
+bool board_heater_last_enable;
+int32_t board_heater_last_value;
+bool board_heater_result = true;
+int board_protection_calls;
+bool board_protection_last_enable;
+bool board_protection_result = true;
+int board_adc_calls;
+uint8_t board_adc_last_channel;
+int32_t board_adc_value;
+bool board_adc_result = true;
 void board_init_safe(void) { board_init_safe_calls++; board_outputs_safe(); }
 void board_outputs_safe(void) {
     board_outputs_safe_calls++;
     board_pwm_last_enable = false;
+    board_heater_last_enable = false;
+    board_protection_last_enable = false;
 }
 bool board_power_good(void) { return true; }
 bool board_pwm_apply(uint32_t frequency_hz, uint8_t duty_percent, bool enable) {
@@ -1394,32 +2518,172 @@ bool board_storage_write(const uint8_t *data, size_t length) {
     (void)data; (void)length; return false;
 }
 bool board_adc_read(uint8_t channel, int32_t *value) {
-    (void)channel; if (value) *value = 0; return true;
+    board_adc_calls++;
+    board_adc_last_channel = channel;
+    if (value) *value = board_adc_value;
+    return board_adc_result;
 }
+int board_encoder_calls;
+int32_t board_encoder_count;
+bool board_encoder_result = true;
 bool board_encoder_read(int32_t *count) {
-    if (count) *count = 0;
-    return true;
+    board_encoder_calls++;
+    if (count) *count = board_encoder_count;
+    return board_encoder_result;
 }
+int board_pulse_calls;
+uint32_t board_pulse_period_us;
+bool board_pulse_result;
+bool board_pulse_capture_read(uint32_t *period_us) {
+    board_pulse_calls++;
+    if (period_us) *period_us = board_pulse_period_us;
+    return board_pulse_result;
+}
+int board_rtc_reason_calls;
+uint8_t board_rtc_reason_value;
+bool board_rtc_reason_result = true;
+int board_rtc_sleep_calls;
+bool board_rtc_sleep_result = true;
+bool board_rtc_wake_reason(uint8_t *reason) {
+    board_rtc_reason_calls++;
+    if (reason) *reason = board_rtc_reason_value;
+    return board_rtc_reason_result;
+}
+bool board_rtc_enter_sleep(void) {
+    board_rtc_sleep_calls++;
+    return board_rtc_sleep_result;
+}
+int board_scope_capture_calls;
+int board_scope_stop_calls;
+size_t board_scope_last_length;
+int32_t board_scope_last_trigger;
+bool board_scope_result = true;
+bool board_scope_capture(int32_t *samples, size_t length, int32_t trigger_level) {
+    board_scope_capture_calls++;
+    board_scope_last_length = length;
+    board_scope_last_trigger = trigger_level;
+    if (samples && length) samples[0] = trigger_level;
+    return board_scope_result;
+}
+void board_scope_stop(void) { board_scope_stop_calls++; }
+int board_relay_output_calls;
+bool board_relay_output_last_enable;
+int32_t board_relay_output_last_value;
+bool board_relay_output_result = true;
 bool board_relay_output_apply(bool enable, int32_t value) {
-    (void)enable; (void)value; return true;
+    board_relay_output_calls++;
+    board_relay_output_last_enable = enable;
+    board_relay_output_last_value = value;
+    return board_relay_output_result;
 }
+int board_motor_output_calls;
+bool board_motor_output_last_enable;
+int32_t board_motor_output_last_value;
+bool board_motor_output_result = true;
 bool board_motor_output_apply(bool enable, int32_t value) {
-    (void)enable; (void)value; return true;
+    board_motor_output_calls++;
+    board_motor_output_last_enable = enable;
+    board_motor_output_last_value = value;
+    return board_motor_output_result;
+}
+int board_dac_output_calls;
+bool board_dac_output_last_enable;
+int32_t board_dac_output_last_value;
+bool board_dac_output_result = true;
+bool board_dac_output_apply(bool enable, int32_t value) {
+    board_dac_output_calls++;
+    board_dac_output_last_enable = enable;
+    board_dac_output_last_value = value;
+    return board_dac_output_result;
+}
+int board_smps_power_calls;
+bool board_smps_power_last_enable;
+int32_t board_smps_power_last_value;
+bool board_smps_power_result = true;
+bool board_smps_power_apply(bool enable, int32_t value) {
+    board_smps_power_calls++;
+    board_smps_power_last_enable = enable;
+    board_smps_power_last_value = value;
+    return board_smps_power_result;
+}
+int board_foc_motor_calls;
+bool board_foc_motor_last_enable;
+int32_t board_foc_motor_last_value;
+bool board_foc_motor_result = true;
+bool board_foc_motor_apply(bool enable, int32_t value) {
+    board_foc_motor_calls++;
+    board_foc_motor_last_enable = enable;
+    board_foc_motor_last_value = value;
+    return board_foc_motor_result;
 }
 bool board_heater_output_apply(bool enable, int32_t value) {
-    (void)enable; (void)value; return true;
+    board_heater_calls++;
+    board_heater_last_enable = enable;
+    board_heater_last_value = value;
+    return board_heater_result;
 }
-bool board_uart_transfer(const uint8_t *data, size_t length) {
-    (void)data; (void)length; return true;
+bool board_protection_driver_enable(bool enable) {
+    board_protection_calls++;
+    board_protection_last_enable = enable;
+    return board_protection_result;
 }
-bool board_can_transfer(const uint8_t *data, size_t length) {
-    (void)data; (void)length; return true;
+int board_uart_init_calls;
+int board_uart_send_calls;
+int board_uart_receive_calls;
+size_t board_uart_last_length;
+bool board_uart_result = true;
+void board_uart_init(void) { board_uart_init_calls++; }
+bool board_uart_send(const uint8_t *data, size_t length) {
+    (void)data; board_uart_send_calls++; board_uart_last_length = length;
+    return board_uart_result;
 }
-bool board_i2c_spi_transfer(const uint8_t *data, size_t length) {
-    (void)data; (void)length; return true;
+bool board_uart_receive(uint8_t *data, size_t length) {
+    board_uart_receive_calls++; board_uart_last_length = length;
+    if (data && length) data[0] = 0x5Au;
+    return board_uart_result;
 }
-bool board_radio_link_transfer(const uint8_t *data, size_t length) {
-    (void)data; (void)length; return true;
+int board_can_init_calls;
+int board_can_send_calls;
+int board_can_receive_calls;
+size_t board_can_last_length;
+bool board_can_result = true;
+void board_can_init(void) { board_can_init_calls++; }
+bool board_can_send(const uint8_t *data, size_t length) {
+    (void)data; board_can_send_calls++; board_can_last_length = length;
+    return board_can_result;
+}
+bool board_can_receive(uint8_t *data, size_t length) {
+    board_can_receive_calls++; board_can_last_length = length;
+    if (data && length) data[0] = 0x5Au;
+    return board_can_result;
+}
+void board_i2c_spi_init(void) { board_i2c_spi_init_calls++; }
+bool board_i2c_spi_write(const uint8_t *data, size_t length) {
+    (void)data;
+    board_i2c_spi_write_calls++;
+    board_i2c_spi_last_length = length;
+    return board_i2c_spi_result;
+}
+bool board_i2c_spi_read(uint8_t *data, size_t length) {
+    if (data && length) data[0] = 0x5Au;
+    board_i2c_spi_read_calls++;
+    board_i2c_spi_last_length = length;
+    return board_i2c_spi_result;
+}
+int board_radio_link_init_calls;
+int board_radio_link_send_calls;
+int board_radio_link_receive_calls;
+size_t board_radio_link_last_length;
+bool board_radio_link_result = true;
+void board_radio_link_init(void) { board_radio_link_init_calls++; }
+bool board_radio_link_send(const uint8_t *data, size_t length) {
+    (void)data; board_radio_link_send_calls++; board_radio_link_last_length = length;
+    return board_radio_link_result;
+}
+bool board_radio_link_receive(uint8_t *data, size_t length) {
+    board_radio_link_receive_calls++; board_radio_link_last_length = length;
+    if (data && length) data[0] = 0x5Au;
+    return board_radio_link_result;
 }
 '''
 
@@ -1545,6 +2809,459 @@ void diagnostics_clear(void) {
     last_time_state = 0;
 }
 '''
+    if "App/heater_output.h" in accepted:
+        refs["App/heater_output.c"] = r'''
+#include "heater_output.h"
+#include "config.h"
+#include "board_api.h"
+#ifndef HEATER_PERIOD_S
+#define HEATER_PERIOD_S (10)
+#endif
+static bool heater_on;
+void heater_output_init(void) {
+    heater_on = false;
+    (void)board_heater_output_apply(false, 0);
+}
+bool heater_output_update(uint32_t now_ms, uint8_t duty_percent,
+                          bool enabled, bool valid) {
+    if (!valid || duty_percent > 100) {
+        heater_on = false;
+        (void)board_heater_output_apply(false, 0);
+        return false;
+    }
+    if (!enabled || duty_percent == 0) {
+        heater_on = false;
+        (void)board_heater_output_apply(false, 0);
+        return true;
+    }
+    uint32_t period_ms = (uint32_t)HEATER_PERIOD_S * 1000u;
+    bool on = (now_ms % period_ms) < (uint32_t)duty_percent * period_ms / 100u;
+    bool ok = board_heater_output_apply(on, on ? 100 : 0);
+    heater_on = on && ok;
+    return ok;
+}
+bool heater_output_is_on(void) { return heater_on; }
+'''
+    if "App/protection_interlock.h" in accepted:
+        refs["App/protection_interlock.c"] = r'''
+#include "protection_interlock.h"
+#include "board_api.h"
+static bool tripped_state;
+static protection_reason_t reason_state = PROTECTION_NOT_READY;
+void protection_interlock_init(void) {
+    tripped_state = false;
+    reason_state = PROTECTION_NOT_READY;
+    (void)board_protection_driver_enable(false);
+}
+protection_result_t protection_interlock_update(int32_t value, bool valid,
+                                                int32_t limit,
+                                                bool reset_request) {
+    protection_result_t result;
+    if (!valid) {
+        tripped_state = true;
+        reason_state = PROTECTION_INVALID;
+    } else if (value >= limit) {
+        tripped_state = true;
+        reason_state = PROTECTION_OVER_LIMIT;
+    } else if (tripped_state && reset_request) {
+        tripped_state = false;
+        reason_state = PROTECTION_OK;
+    } else if (!tripped_state) {
+        reason_state = PROTECTION_OK;
+    }
+    bool allowed = !tripped_state && reason_state == PROTECTION_OK;
+    bool ok = board_protection_driver_enable(allowed);
+    result.tripped = tripped_state;
+    result.driver_allowed = allowed && ok;
+    result.reason = (allowed && !ok) ? PROTECTION_BOARD_REFUSED : reason_state;
+    return result;
+}
+bool protection_interlock_is_tripped(void) { return tripped_state; }
+'''
+    if "App/filter_tau.h" in accepted:
+        refs["App/filter_tau.c"] = r'''
+#include "filter_tau.h"
+static int32_t state_value;
+static bool initialized;
+void filter_tau_init(void) { state_value = 0; initialized = false; }
+filter_tau_result_t filter_tau_update(int32_t input, bool valid,
+                                      uint32_t dt_ms, uint32_t tau_ms) {
+    filter_tau_result_t result;
+    result.saturated = (input == INT32_MAX || input == INT32_MIN);
+    if (!valid) {
+        initialized = false;
+        result.value = state_value;
+        result.valid = false;
+        result.saturated = false;
+        return result;
+    }
+    if (!initialized || tau_ms == 0) {
+        state_value = input;
+        initialized = true;
+    } else if (dt_ms > 0) {
+        int64_t diff = (int64_t)input - (int64_t)state_value;
+        int64_t step = diff * (int64_t)dt_ms /
+                       ((int64_t)tau_ms + (int64_t)dt_ms);
+        state_value = (int32_t)((int64_t)state_value + step);
+    }
+    result.value = state_value;
+    result.valid = true;
+    return result;
+}
+'''
+    if "App/logger.h" in accepted:
+        refs["App/logger.c"] = r'''
+#include "logger.h"
+#include <stddef.h>
+static logger_record_t records[LOGGER_CAPACITY];
+static uint32_t head;
+static uint32_t count_state;
+static uint32_t lost_state;
+void logger_init(void) { head = 0; count_state = 0; lost_state = 0; }
+bool logger_push(uint32_t time_ms, uint16_t code, int32_t value) {
+    bool lost = (count_state == LOGGER_CAPACITY);
+    uint32_t pos = (head + count_state) % LOGGER_CAPACITY;
+    records[pos].time_ms = time_ms;
+    records[pos].code = code;
+    records[pos].value = value;
+    if (lost) {
+        head = (head + 1u) % LOGGER_CAPACITY;
+        lost_state++;
+    } else {
+        count_state++;
+    }
+    return !lost;
+}
+uint32_t logger_count(void) { return count_state; }
+uint32_t logger_lost(void) { return lost_state; }
+bool logger_get(uint32_t index, logger_record_t *record) {
+    if (record == NULL || index >= count_state) return false;
+    *record = records[(head + index) % LOGGER_CAPACITY];
+    return true;
+}
+'''
+    if "App/adc_sensor.h" in accepted:
+        refs["App/adc_sensor.c"] = r'''
+#include "adc_sensor.h"
+#include "config.h"
+#include "board_api.h"
+#ifndef SENSOR_PERIOD_MS
+#define SENSOR_PERIOD_MS (100)
+#endif
+static bool attempted;
+static bool valid_state;
+static bool has_good;
+static int32_t raw_state;
+static uint32_t last_attempt_ms;
+static uint32_t last_good_ms;
+void adc_sensor_init(void) {
+    attempted = false; valid_state = false; has_good = false;
+    raw_state = 0; last_attempt_ms = 0; last_good_ms = 0;
+}
+adc_sensor_result_t adc_sensor_update(uint32_t now_ms, uint8_t channel,
+                                      int32_t raw_min, int32_t raw_max) {
+    adc_sensor_result_t result;
+    if (raw_min > raw_max) {
+        valid_state = false;
+    } else if (!attempted ||
+               (uint32_t)(now_ms - last_attempt_ms) >= SENSOR_PERIOD_MS) {
+        int32_t raw = 0;
+        attempted = true;
+        last_attempt_ms = now_ms;
+        if (board_adc_read(channel, &raw) && raw >= raw_min && raw <= raw_max) {
+            raw_state = raw;
+            valid_state = true;
+            has_good = true;
+            last_good_ms = now_ms;
+        } else {
+            valid_state = false;
+        }
+    }
+    result.raw = raw_state;
+    result.valid = valid_state;
+    result.age_ms = has_good ? (uint32_t)(now_ms - last_good_ms) : UINT32_MAX;
+    return result;
+}
+'''
+    if "App/digital_input.h" in accepted:
+        refs["App/digital_input.c"] = r'''
+#include "digital_input.h"
+static bool level;
+static bool candidate;
+static bool candidate_active;
+static uint32_t candidate_since_ms;
+void digital_input_init(bool initial_level) {
+    level = initial_level;
+    candidate_active = false;
+}
+digital_input_result_t digital_input_update(bool raw_level, bool valid,
+                                            uint32_t now_ms,
+                                            uint32_t debounce_ms) {
+    digital_input_result_t r;
+    r.level = level;
+    r.changed = false;
+    r.valid = valid;
+    if (!valid) {
+        candidate_active = false;
+        return r;
+    }
+    if (raw_level == level) {
+        candidate_active = false;
+        return r;
+    }
+    if (!candidate_active || candidate != raw_level) {
+        candidate = raw_level;
+        candidate_active = true;
+        candidate_since_ms = now_ms;
+    }
+    if ((uint32_t)(now_ms - candidate_since_ms) >= debounce_ms) {
+        level = raw_level;
+        candidate_active = false;
+        r.level = level;
+        r.changed = true;
+    }
+    return r;
+}
+'''
+    if "App/i2c_spi.h" in accepted:
+        refs["App/i2c_spi.c"] = r'''
+#include "i2c_spi.h"
+#include "board_api.h"
+void i2c_spi_init(void) { board_i2c_spi_init(); }
+bool i2c_spi_send(const uint8_t *data, size_t length) {
+    if (data == NULL || length == 0) return false;
+    return board_i2c_spi_write(data, length);
+}
+bool i2c_spi_receive(uint8_t *data, size_t length) {
+    if (data == NULL || length == 0) return false;
+    return board_i2c_spi_read(data, length);
+}
+'''
+    if "App/power_input.h" in accepted:
+        refs["App/power_input.c"] = r'''
+#include "config.h"
+#include "power_input.h"
+power_input_result_t power_input_evaluate(bool valid, uint32_t voltage_mv) {
+    power_input_result_t r;
+    r.power_good = false;
+    if (!valid) {
+        r.reason = POWER_INPUT_INVALID;
+    } else if (voltage_mv < SUPPLY_MIN_V * 1000u) {
+        r.reason = POWER_INPUT_LOW;
+    } else if (voltage_mv > SUPPLY_MAX_V * 1000u) {
+        r.reason = POWER_INPUT_HIGH;
+    } else {
+        r.power_good = true;
+        r.reason = POWER_INPUT_OK;
+    }
+    return r;
+}
+'''
+    if "App/storage.h" in accepted:
+        refs["App/storage.c"] = r'''
+#include "storage.h"
+#include "board_api.h"
+uint16_t storage_crc16(const uint8_t *data, size_t length) {
+    uint16_t crc = 0xFFFFu;
+    if (data == NULL) return crc;
+    for (size_t i = 0; i < length; i++) {
+        crc = (uint16_t)(crc ^ ((uint16_t)data[i] << 8));
+        for (int bit = 0; bit < 8; bit++) {
+            crc = (crc & 0x8000u) ? (uint16_t)((crc << 1) ^ 0x1021u)
+                                  : (uint16_t)(crc << 1);
+        }
+    }
+    return crc;
+}
+bool storage_record_valid(const uint8_t *data, size_t length,
+                          uint16_t expected_crc) {
+    if (data == NULL || length == 0) return false;
+    return storage_crc16(data, length) == expected_crc;
+}
+bool storage_save(const uint8_t *data, size_t length) {
+    if (data == NULL || length == 0) return false;
+    return board_storage_write(data, length);
+}
+bool storage_load(uint8_t *data, size_t length, uint16_t expected_crc) {
+    if (data == NULL || length == 0) return false;
+    if (!board_storage_read(data, length)) return false;
+    return storage_record_valid(data, length, expected_crc);
+}
+'''
+    if "App/watchdog_safety.h" in accepted:
+        refs["App/watchdog_safety.c"] = r'''
+#include "watchdog_safety.h"
+#include "board_api.h"
+void watchdog_safety_init(void) { board_outputs_safe(); }
+void watchdog_safety_update(bool checks_passed) {
+    if (checks_passed) {
+        board_watchdog_kick();
+    } else {
+        board_outputs_safe();
+    }
+}
+'''
+    if "App/rtc_sleep.h" in accepted:
+        refs["App/rtc_sleep.c"] = r'''
+#include "rtc_sleep.h"
+#include "board_api.h"
+rtc_wake_reason_t rtc_sleep_wake_reason(void) {
+    uint8_t reason = 0;
+    if (!board_rtc_wake_reason(&reason)) return RTC_WAKE_UNKNOWN;
+    if (reason == RTC_WAKE_TIME) return RTC_WAKE_TIME;
+    if (reason == RTC_WAKE_EVENT) return RTC_WAKE_EVENT;
+    return RTC_WAKE_UNKNOWN;
+}
+bool rtc_sleep_enter(bool outputs_safe) {
+    if (!outputs_safe) return false;
+    return board_rtc_enter_sleep();
+}
+'''
+    if "App/oscilloscope_capture.h" in accepted:
+        refs["App/oscilloscope_capture.c"] = r'''
+#include "oscilloscope_capture.h"
+#include "board_api.h"
+static bool running;
+void oscilloscope_capture_init(void) {
+    running = false;
+    board_scope_stop();
+}
+bool oscilloscope_capture_run(int32_t *samples, size_t length,
+                              int32_t trigger_level) {
+    if (samples == NULL || length == 0) return false;
+    bool ok = board_scope_capture(samples, length, trigger_level);
+    running = ok;
+    return ok;
+}
+void oscilloscope_capture_stop(void) {
+    running = false;
+    board_scope_stop();
+}
+bool oscilloscope_capture_is_running(void) { return running; }
+'''
+    if "App/encoder.h" in accepted:
+        refs["App/encoder.c"] = r'''
+#include "encoder.h"
+#include "board_api.h"
+static bool bound;
+static int32_t last_count;
+static uint32_t last_ms;
+static bool has_good;
+void encoder_init(void) { bound = false; has_good = false; }
+encoder_result_t encoder_update(uint32_t now_ms, int32_t max_delta) {
+    encoder_result_t r;
+    int32_t count = 0;
+    r.count = last_count;
+    r.delta = 0;
+    r.valid = false;
+    r.age_ms = has_good ? (uint32_t)(now_ms - last_ms) : UINT32_MAX;
+    if (!board_encoder_read(&count)) { bound = false; return r; }
+    if (bound) {
+        int32_t delta = count - last_count;
+        if (delta > max_delta || delta < -max_delta) {
+            bound = false;
+            return r;
+        }
+        r.delta = delta;
+    }
+    bound = true;
+    has_good = true;
+    last_count = count;
+    last_ms = now_ms;
+    r.count = count;
+    r.valid = true;
+    r.age_ms = 0;
+    return r;
+}
+'''
+    if "App/pulse_capture.h" in accepted:
+        refs["App/pulse_capture.c"] = r'''
+#include "pulse_capture.h"
+#include "board_api.h"
+static bool has_pulse;
+static uint32_t last_period_us;
+static uint32_t last_ms;
+void pulse_capture_init(void) { has_pulse = false; last_period_us = 0; }
+pulse_capture_result_t pulse_capture_update(uint32_t now_ms, uint32_t timeout_ms,
+                                            uint32_t min_period_us,
+                                            uint32_t max_period_us) {
+    pulse_capture_result_t r;
+    uint32_t period_us = 0;
+    r.period_us = last_period_us;
+    r.frequency_millihz = last_period_us ? 1000000000u / last_period_us : 0;
+    r.age_ms = has_pulse ? (uint32_t)(now_ms - last_ms) : UINT32_MAX;
+    r.valid = has_pulse && r.age_ms <= timeout_ms;
+    if (min_period_us == 0 || min_period_us > max_period_us) {
+        r.valid = false;
+        return r;
+    }
+    if (board_pulse_capture_read(&period_us) &&
+        period_us >= min_period_us && period_us <= max_period_us) {
+        has_pulse = true;
+        last_period_us = period_us;
+        last_ms = now_ms;
+        r.period_us = period_us;
+        r.frequency_millihz = 1000000000u / period_us;
+        r.age_ms = 0;
+        r.valid = true;
+    }
+    return r;
+}
+'''
+    for bid in ("dac_output", "relay_output", "motor_output", "smps_power", "foc_motor"):
+        if "App/%s.h" % bid in accepted:
+            refs["App/%s.c" % bid] = (r'''
+#include "__BID__.h"
+#include "board_api.h"
+static int32_t safe_value;
+static bool enabled;
+bool __BID___init(int32_t safe) {
+    safe_value = safe;
+    enabled = false;
+    return board___BID___apply(false, safe_value);
+}
+int32_t __BID___clamp_value(int32_t value, int32_t min_value, int32_t max_value) {
+    if (value < min_value) return min_value;
+    if (value > max_value) return max_value;
+    return value;
+}
+bool __BID___apply(__BID___command_t command) {
+    if (command.min_value > command.max_value) return false;
+    if (!command.enable || !command.permitted) {
+        enabled = false;
+        return board___BID___apply(false, safe_value);
+    }
+    bool ok = board___BID___apply(true, __BID___clamp_value(
+        command.value, command.min_value, command.max_value));
+    enabled = ok;
+    return ok;
+}
+bool __BID___is_enabled(void) { return enabled; }
+'''.replace("__BID__", bid))
+    for bid in ("can", "uart", "radio_link"):
+        if "App/%s.h" % bid in accepted:
+            max_check = " || length > 8" if bid == "can" else ""
+            refs["App/%s.c" % bid] = (r'''
+#include "__BID__.h"
+#include "board_api.h"
+static bool has_rx;
+static uint32_t last_rx_ms;
+void __BID___init(void) { has_rx = false; board___BID___init(); }
+bool __BID___send(const uint8_t *data, size_t length) {
+    if (data == NULL || length == 0__MAX__) return false;
+    return board___BID___send(data, length);
+}
+bool __BID___receive(uint32_t now_ms, uint8_t *data, size_t length) {
+    if (data == NULL || length == 0__MAX__) return false;
+    if (!board___BID___receive(data, length)) return false;
+    has_rx = true;
+    last_rx_ms = now_ms;
+    return true;
+}
+bool __BID___link_alive(uint32_t now_ms, uint32_t timeout_ms) {
+    return has_rx && (uint32_t)(now_ms - last_rx_ms) <= timeout_ms;
+}
+'''.replace("__BID__", bid).replace("__MAX__", max_check))
     return refs
 
 def _behavior_errors(path, code, accepted):
@@ -1606,7 +3323,11 @@ def _behavior_errors(path, code, accepted):
             if rel not in sources:
                 sources.append(rel)
     if os.path.basename(path) in ("pwm_output.c", "app.c",
-                                  "watchdog_safety.c", "hmi.c") and \
+                                  "watchdog_safety.c", "hmi.c",
+                                  "i2c_spi.c", "heater_output.c", "protection_interlock.c",
+                                  "adc_sensor.c", "can.c", "uart.c", "radio_link.c", "dac_output.c", "relay_output.c",
+              "motor_output.c", "smps_power.c", "foc_motor.c", "encoder.c", "pulse_capture.c", "rtc_sleep.c",
+              "oscilloscope_capture.c") and \
             "Board/board_api.h" in files:
         files["Board/recording_stub.c"] = _recording_board_stub()
         sources.append("Board/recording_stub.c")
@@ -1644,6 +3365,29 @@ def _behavior_errors(path, code, accepted):
             return ["[behavior] поведенческий тест файла упал: " +
                     "; ".join(_dedupe_fail_lines(lines))]
     return []
+
+
+
+def _strip_duplicate_typedefs(path, code, known):
+    """Механика вместо уговоров: typedef из заголовка не повторяется в .c."""
+    import re
+    if not path.endswith(".c"):
+        return code
+    names = set()
+    for rel, header in (known or {}).items():
+        if rel.endswith(".h"):
+            names.update(re.findall(r"}\s*([A-Za-z_]\w*)\s*;", header))
+    for name in names:
+        code = re.sub(
+            r"typedef\s+(?:struct|enum)(?:\s+\w+)?\s*\{.*?\}\s*"
+            + re.escape(name) + r"\s*;",
+            "/* тип %s уже объявлен в заголовке */" % name,
+            code, flags=re.S)
+    return code
+
+def _normalize(path, code, planned, known):
+    code = modelcheck.normalize_code(path, code, planned, known)
+    return _strip_duplicate_typedefs(path, code, known)
 
 
 def _candidate_errors(path, code, accepted, planned):
@@ -1766,6 +3510,8 @@ def _defect_weight(error):
         return 50
     text = str(error).splitlines()[0].lower() if str(error).splitlines() else ""
     if "не использует обязательный контракт" in text:
+        return 50
+    if "без системного контракта" in text:
         return 50
     dangerous = (
         "confirm->run без", "idle напрямую в run", "fault напрямую",
@@ -1930,7 +3676,7 @@ def _repair_contract_lines(item):
     Таблица совпадает с системными behavior-тестами: слабая модель должна
     переписать условия, а не угадывать семантику по абзацу.
     """
-    return {
+    tables = {
         "state_machine": [
             "Таблица истинности: ready = valid && power_good && command_valid && !fault; "
             "output_enabled=true только в STATE_RUN, в остальных false.",
@@ -2042,18 +3788,180 @@ def _repair_contract_lines(item):
             "Свою кнопку, антидребезг и логику состояний не писать: кнопка это "
             "digital_input, решения это App. Других функций платы не вызывать.",
         ],
-    }.get(item.get("brick"), [])
+        "heater_output": [
+            "Реализуй ровно heater_output_init/update/is_on из заголовка.",
+            "Форма дословно: static bool heater_on; is_on только return heater_on; "
+            "плату в is_on не вызывать.",
+            "Таблица init: heater_on=false; board_heater_output_apply(false, 0) один раз.",
+            "Таблица update: !valid || duty_percent > 100 -> heater_on=false; "
+            "board_heater_output_apply(false, 0); return false.",
+            "valid && (!enabled || duty_percent == 0) -> heater_on=false; "
+            "board_heater_output_apply(false, 0); return true.",
+            "Иначе: period_ms = HEATER_PERIOD_S * 1000; phase = now_ms % period_ms; "
+            "on = phase < duty_percent * period_ms / 100; фаза абсолютная, "
+            "не от первого вызова и не от last_period_start.",
+            "Плата при каждом update: bool ok = board_heater_output_apply(on, on ? 100 : 0); "
+            "heater_on = on && ok; return ok. Состояние только в переменных без "
+            "вызова платы не засчитывается.",
+            "Watchdog не кормить, board_watchdog_kick не вызывать.",
+        ],
+        "protection_interlock": [
+            "Реализуй ровно protection_interlock_init/update/is_tripped из заголовка.",
+            "Форма: static bool tripped; static protection_reason_t reason; "
+            "is_tripped только return tripped; плату в is_tripped не вызывать.",
+            "Таблица init: tripped=false; reason=PROTECTION_NOT_READY; "
+            "board_protection_driver_enable(false) один раз.",
+            "Таблица update по порядку: !valid -> tripped=true, reason=PROTECTION_INVALID. "
+            "Иначе value >= limit -> tripped=true, reason=PROTECTION_OVER_LIMIT. "
+            "Иначе tripped && reset_request -> tripped=false, reason=PROTECTION_OK. "
+            "Иначе !tripped -> reason=PROTECTION_OK. Иначе reason не менять: "
+            "защёлка держится без явного сброса.",
+            "Затем allowed = !tripped && reason == PROTECTION_OK; "
+            "bool ok = board_protection_driver_enable(allowed) при каждом update; "
+            "верни {tripped, allowed && ok, allowed && !ok ? PROTECTION_BOARD_REFUSED : reason}.",
+            "Фильтр, задержку и автосброс не писать: защита режет сразу и держится. "
+            "Watchdog не кормить.",
+        ],
+        "filter_tau": [
+            "Реализуй ровно filter_tau_init/update из заголовка, плату не вызывать.",
+            "Форма: static int32_t state; static bool initialized;",
+            "Таблица: !valid -> initialized=false; верни {state, false, false}.",
+            "valid && (!initialized || tau_ms==0) -> state=input; initialized=true.",
+            "valid && initialized && dt_ms>0 -> int64_t diff = (int64_t)input - state; "
+            "state += diff * dt_ms / (tau_ms + dt_ms); всё в int64, float запрещён.",
+            "Возврат {state, true, input==INT32_MAX || input==INT32_MIN}.",
+        ],
+        "logger": [
+            "Реализуй ровно logger_init/push/count/lost/get из заголовка, плату не вызывать.",
+            "Форма: static logger_record_t records[LOGGER_CAPACITY]; "
+            "static uint32_t head, count, lost;",
+            "Таблица push: lost_flag = count == LOGGER_CAPACITY; "
+            "records[(head+count)%LOGGER_CAPACITY] = {time_ms, code, value}; "
+            "если lost_flag: head=(head+1)%LOGGER_CAPACITY; lost++; иначе count++; "
+            "верни !lost_flag. Запись управление не блокирует и malloc нет.",
+            "Таблица get: record==NULL || index>=count -> false; иначе "
+            "*record = records[(head+index)%LOGGER_CAPACITY]; true. "
+            "Индекс 0 самая старая запись.",
+        ],
+        "adc_sensor": [
+            "Реализуй ровно adc_sensor_init/update из заголовка.",
+            "Форма: static bool attempted, valid_state, has_good; "
+            "static int32_t raw_state; static uint32_t last_attempt_ms, last_good_ms;",
+            "Таблица: raw_min > raw_max -> valid_state=false, плату не вызывать.",
+            "Иначе если !attempted или (uint32_t)(now_ms-last_attempt_ms) >= "
+            "SENSOR_PERIOD_MS: attempted=true; last_attempt_ms=now_ms; "
+            "int32_t raw=0; если board_adc_read(channel,&raw) и raw_min<=raw<=raw_max: "
+            "raw_state=raw; valid_state=true; has_good=true; last_good_ms=now_ms; "
+            "иначе valid_state=false.",
+            "Возврат {raw_state, valid_state, has_good ? "
+            "(uint32_t)(now_ms-last_good_ms) : UINT32_MAX}. "
+            "Раньше периода плату не вызывать, возраст всё равно пересчитать.",
+        ],
+        "i2c_spi": [
+            "Реализуй ровно i2c_spi_init/send/receive из заголовка.",
+            "Таблица init: board_i2c_spi_init() один раз.",
+            "Таблица send: data==NULL || length==0 -> return false, плату не вызывать; "
+            "иначе return board_i2c_spi_write(data, length) дословно.",
+            "Таблица receive: data==NULL || length==0 -> return false, плату не вызывать; "
+            "иначе return board_i2c_spi_read(data, length) дословно; при false буфер "
+            "принятым не считать.",
+            "Повторы, адреса и регистры не выдумывать: тайм-аут и шина это плата по "
+            "мануалу, цифры BUS_CLOCK_HZ и BUS_TIMEOUT_MS из Config.",
+        ],
+    }
+    tables["rtc_sleep"] = [
+        "Реализуй ровно rtc_sleep_wake_reason/rtc_sleep_enter из заголовка.",
+        "Таблица wake_reason: uint8_t reason=0; board_rtc_wake_reason "
+        "вернула false -> RTC_WAKE_UNKNOWN; reason==1 -> RTC_WAKE_TIME; "
+        "reason==2 -> RTC_WAKE_EVENT; иначе RTC_WAKE_UNKNOWN.",
+        "Таблица enter: outputs_safe=false -> false, плату не вызывать; "
+        "иначе return board_rtc_enter_sleep() дословно.",
+    ]
+    tables["oscilloscope_capture"] = [
+        "Реализуй ровно oscilloscope_capture_init/run/stop/is_running.",
+        "Форма: static bool running;",
+        "Таблица init: running=false; board_scope_stop() один раз.",
+        "Таблица run: samples==NULL || length==0 -> false, плату не "
+        "вызывать; ok=board_scope_capture(samples, length, trigger_level); "
+        "running=ok; return ok.",
+        "Таблица stop: running=false; board_scope_stop(). "
+        "Таблица is_running: return running.",
+    ]
+    tables["encoder"] = [
+        "Реализуй ровно encoder_init/encoder_update из заголовка.",
+        "Форма: static bool bound; static int32_t last_count; "
+        "static uint32_t last_ms; static bool has_good;",
+        "Таблица init: bound=false; has_good=false.",
+        "Таблица update: r.count=last_count; r.delta=0; r.valid=false; "
+        "r.age_ms = has_good ? now_ms-last_ms : UINT32_MAX; "
+        "board_encoder_read вернула false -> bound=false, вернуть r; "
+        "bound и шаг count-last_count по модулю больше max_delta -> "
+        "bound=false, вернуть r; иначе r.delta это шаг при bound, иначе 0; "
+        "bound=true; has_good=true; last_count=count; last_ms=now_ms; "
+        "r.count=count; r.valid=true; r.age_ms=0; вернуть r.",
+    ]
+    tables["pulse_capture"] = [
+        "Реализуй ровно pulse_capture_init/pulse_capture_update из заголовка.",
+        "Форма: static bool has_pulse; static uint32_t last_period_us; "
+        "static uint32_t last_ms;",
+        "Таблица init: has_pulse=false; last_period_us=0.",
+        "Таблица update: сначала r из последнего принятого: period_us, "
+        "frequency_millihz = period ? 1000000000u/period : 0, age_ms, "
+        "valid = has_pulse && age_ms<=timeout_ms; min==0 или min>max -> "
+        "valid=false, вернуть r, плату не вызывать; board_pulse_capture_read "
+        "дала период внутри краёв -> обновить has_pulse/last_period_us/last_ms "
+        "и r с age_ms=0, valid=true; период вне краёв свежесть не обновляет.",
+    ]
+    for bid in ("dac_output", "relay_output", "motor_output", "smps_power", "foc_motor"):
+        tables[bid] = [
+            "Реализуй ровно %s_init/clamp_value/apply/is_enabled из заголовка." % bid,
+            "Форма: static int32_t safe_value; static bool enabled;",
+            "Таблица init(safe): safe_value=safe; enabled=false; "
+            "return board_%s_apply(false, safe_value);" % bid,
+            "Таблица clamp_value: value<min -> min; value>max -> max; иначе value.",
+            "Таблица apply: min_value>max_value -> false, плату не вызывать; "
+            "!enable || !permitted -> enabled=false; "
+            "return board_%s_apply(false, safe_value); иначе "
+            "ok=board_%s_apply(true, %s_clamp_value(value, min_value, max_value)); "
+            "enabled=ok; return ok." % (bid, bid, bid),
+            "Таблица is_enabled: return enabled; true только после успеха платы.",
+        ]
+    for bid in ("can", "uart", "radio_link"):
+        max_note = " или length > 8" if bid == "can" else ""
+        tables[bid] = [
+            "Реализуй ровно %s_init/send/receive/link_alive из заголовка." % bid,
+            "Форма: static bool has_rx; static uint32_t last_rx_ms;",
+            "Таблица init: has_rx=false; board_%s_init() один раз." % bid,
+            "Таблица send: data==NULL || length==0%s -> false, плату не вызывать; "
+            "иначе return board_%s_send(data, length) дословно." % (max_note, bid),
+            "Таблица receive: data==NULL || length==0%s -> false, плату не вызывать; "
+            "board_%s_receive вернула false -> false и свежесть не обновлять; "
+            "успех -> has_rx=true; last_rx_ms=now_ms; true." % (max_note, bid),
+            "Таблица link_alive: return has_rx && "
+            "(uint32_t)(now_ms - last_rx_ms) <= timeout_ms; старая команда "
+            "после тайм-аута не действует.",
+        ]
+    return tables.get(item.get("brick"), [])
 def _app_file_prompt(state, accepted, errors=None):
     """Малый точный контракт интеграции App без всей архитектуры проекта."""
     bricks = [bid for bid, rec in state.get("bricks", {}).items()
               if rec.get("approved") is not None]
     has_pwm = "pwm_output" in bricks
+    has_heater = "heater_output" in bricks
     has_diagnostics = "diagnostics" in bricks
+    has_protection = "protection_interlock" in bricks
     has_hmi = "hmi" in bricks
+    extra = app_extra_integration(bricks)
     includes = ['#include "App/app.h"', '#include "App/state_machine.h"',
                 '#include "Board/board_api.h"']
+    for bid in extra["bricks"]:
+        includes.append('#include "App/%s.h"' % bid)
     if has_pwm:
         includes.append('#include "App/pwm_output.h"')
+    if has_heater:
+        includes.append('#include "App/heater_output.h"')
+    if has_protection:
+        includes.append('#include "App/protection_interlock.h"')
     if has_diagnostics:
         includes.append('#include "App/diagnostics.h"')
     if has_hmi:
@@ -2072,16 +3980,39 @@ def _app_file_prompt(state, accepted, errors=None):
     ]
     if has_pwm:
         lines.append("затем pwm_output_init();")
+    if has_heater:
+        lines.append("затем heater_output_init();")
+    if has_protection:
+        lines.append("затем protection_interlock_init();")
     if has_diagnostics:
         lines.append("затем diagnostics_init(); previous_fault=false. "
                      "previous_fault объяви static bool на уровне файла.")
+    if extra["init"]:
+        lines.append("init: " + " ".join(extra["init"]))
+    if extra["measure"]:
+        lines.append("до sm: " + " ".join(extra["measure"]))
+    if extra["valid"]:
+        lines.append("sm.valid = inputs.valid && " + " && ".join(extra["valid"]) + ";")
+    if extra["power"]:
+        lines.append("sm.power_good = inputs.power_good && " + " && ".join(extra["power"]) + ";")
+    if extra["command"]:
+        lines.append("sm.command_valid = inputs.command_valid && " + " && ".join(extra["command"]) + ";")
     lines += [
         "app_update ровно по шагам:",
         "1) previous_state=state_machine_get_state() до update.",
-        "2) state_machine_inputs_t sm заполни полями now_ms, valid, power_good, "
-        "command_valid, start_request, stop_request, confirm, reset_request, fault из inputs.",
+        (("2) protection_result_t protection = protection_interlock_update("
+          "inputs.protection_value, inputs.protection_valid, "
+          "inputs.protection_limit, inputs.protection_reset_request); "
+          "защита считается до автомата, каждый update. ")
+         if has_protection else "")
+        + "3) state_machine_inputs_t sm заполни полями now_ms, valid, power_good, "
+          "command_valid, start_request, stop_request, confirm, reset_request, "
+        + ("fault = inputs.fault || protection.tripped. " if has_protection
+           else "fault из inputs. ")
+        + "Больше в sm ничего не копируй: поля команды выхода принадлежат App, а не автомату.",
         "3) state_machine_outputs_t sm_out; state_machine_update(sm, &sm_out);",
-        "4) fault = (sm_out.state == STATE_FAULT) || inputs.fault;",
+        "4) fault = (sm_out.state == STATE_FAULT) || inputs.fault"
+        + (" || protection.tripped || !protection.driver_allowed;" if has_protection else ";"),
     ]
     if has_pwm:
         lines += [
@@ -2092,10 +4023,27 @@ def _app_file_prompt(state, accepted, errors=None):
             "6) bool applied = pwm_output_apply(command); вне RUN enabled=false, "
             "то есть явное отключение каждый update.",
             "7) output_enabled = applied && sm_out.state == STATE_RUN && !fault && "
+            + ("protection.driver_allowed && " if has_protection else "") +
             "pwm_output_is_enabled(); если !applied, то output_enabled=false и fault=true.",
         ]
+    elif has_heater:
+        lines += [
+            "5) bool applied = heater_output_update(inputs.now_ms, "
+            "inputs.heater_duty_percent, sm_out.state == STATE_RUN && !fault, true); "
+            "скважность пришла от контура управления вызывающего, константу не подставляй; "
+            "вне RUN enabled=false, явное отключение каждый update.",
+            "6) output_enabled = applied && sm_out.state == STATE_RUN && !fault"
+            + (" && protection.driver_allowed" if has_protection else "") + "; "
+            "Отдельной строкой после applied: if (!applied) fault = true; "
+            "heater_output_is_on() для output_enabled не используй: во второй половине "
+            "периода нагреватель выключен фазой, но выход разрешён. "
+            "Если !applied, то output_enabled=false и fault=true.",
+        ]
     else:
-        lines.append("5) output_enabled = sm_out.state == STATE_RUN && !fault;")
+        lines.append("5) output_enabled = sm_out.state == STATE_RUN && !fault"
+                     + (" && protection.driver_allowed;" if has_protection else ";"))
+    if extra["outputs"]:
+        lines.append("Затем: " + " ".join(extra["outputs"]))
     lines.append("8) если fault, вызови board_outputs_safe() после отключения выхода.")
     if has_hmi:
         lines.append("9) hmi_show((uint8_t)sm_out.state, fault); напрямую board_hmi_show не вызывать.")
@@ -2126,6 +4074,10 @@ def _app_file_prompt(state, accepted, errors=None):
     header_rels = ["App/app.h", "App/state_machine.h"]
     if has_pwm:
         header_rels.append("App/pwm_output.h")
+    if has_heater:
+        header_rels.append("App/heater_output.h")
+    if has_protection:
+        header_rels.append("App/protection_interlock.h")
     if has_diagnostics:
         header_rels.append("App/diagnostics.h")
     if has_hmi:
@@ -2144,15 +4096,48 @@ def _app_file_prompt(state, accepted, errors=None):
 
 
 def _tests_file_prompt(state, accepted, errors=None):
-    """Сценарий host-теста таблицей: модель не выдумывает ожидания."""
+    """Сценарий host-теста таблицей: ожидания из состава кирпичей проекта."""
+    bricks = [bid for bid, rec in state.get("bricks", {}).items()
+              if rec.get("approved") is not None]
+    has_pwm = "pwm_output" in bricks
+    has_heater = "heater_output" in bricks
+    has_power = "power_input" in bricks
+    has_diagnostics = "diagnostics" in bricks
+    has_protection = "protection_interlock" in bricks
+    extra = app_extra_integration(bricks)
+    includes = ["<assert.h>", "<stdbool.h>", "<stdint.h>",
+                '"App/app.h"', '"Config/config.h"']
+    if has_power:
+        includes.append('"App/power_input.h"')
+    if has_diagnostics:
+        includes.append('"App/diagnostics.h"')
+    prep = ("Подготовка: app_inputs_t in = {0}; in.valid=true; "
+            "in.power_good=true; in.command_valid=true;")
+    prep += extra["setup"]
+    if has_pwm:
+        prep += " in.pwm_frequency_hz=PWM_FREQ_MIN_HZ; in.pwm_duty_percent=50;"
+    if has_heater:
+        prep += " in.heater_duty_percent=50;"
+    if has_protection:
+        prep += (" in.protection_value=0; in.protection_limit=100;"
+                 " in.protection_valid=true;")
+    if has_pwm or has_heater or has_protection or extra["outputs"]:
+        step5 = ("Шаг 5: in.confirm=true; out=app_update(in); "
+                 "assert(out.state == STATE_RUN); "
+                 "host-заглушка платы отказывает PWM, поэтому "
+                 "assert(!out.output_enabled && out.fault); "
+                 "выход включённым в host-тесте не ожидать.")
+    else:
+        step5 = ("Шаг 5: in.confirm=true; out=app_update(in); "
+                 "assert(out.state == STATE_RUN && out.output_enabled "
+                 "&& !out.fault); PWM в проекте нет, выход разрешён логикой.")
     lines = [
         "КРИТИЧНО: напиши только один файл Tests/test_app.c на C. Без markdown и пояснений после кода.",
         "Комментируй по-русски как получится; сначала компилируемый тест, потом комментарии.",
-        "Include ровно: <assert.h> <stdbool.h> <stdint.h> \"App/app.h\" \"Config/config.h\" \"App/power_input.h\" \"App/diagnostics.h\".",
+        "Include ровно: " + " ".join(includes) + ".",
         "Один main, минимум 12 assert. Внутренний static модулей не трогать, функции платы не определять.",
         "Таблица сценария, шаги строго по порядку, один переход состояния за один app_update:",
-        "Подготовка: app_inputs_t in = {0}; in.valid=true; in.power_good=true; "
-        "in.command_valid=true; in.pwm_frequency_hz=PWM_FREQ_MIN_HZ; in.pwm_duty_percent=50;",
+        prep,
         "Шаг 1: app_init(); assert(app_get_state() == STATE_OFF);",
         "Шаг 2: out=app_update(in); assert(out.state == STATE_IDLE && !out.output_enabled && !out.fault); "
         "OFF за один вызов уходит только в IDLE, не в CONFIRM и не в RUN.",
@@ -2160,9 +4145,7 @@ def _tests_file_prompt(state, accepted, errors=None):
         "assert(out.state == STATE_CONFIRM && !out.output_enabled);",
         "Шаг 4: out=app_update(in); assert(out.state == STATE_CONFIRM && !out.output_enabled); "
         "без confirm состояние CONFIRM удерживается.",
-        "Шаг 5: in.confirm=true; out=app_update(in); assert(out.state == STATE_RUN); "
-        "host-заглушка платы отказывает PWM, поэтому assert(!out.output_enabled && out.fault); "
-        "выход включённым в host-тесте не ожидать.",
+        step5,
         "Шаг 6: in.fault=true; out=app_update(in); "
         "assert(out.state == STATE_FAULT && !out.output_enabled && out.fault);",
         "Шаг 7: in.fault=false; out=app_update(in); assert(out.state == STATE_FAULT); "
@@ -2171,16 +4154,24 @@ def _tests_file_prompt(state, accepted, errors=None):
         "assert(out.state == STATE_OFF && !out.output_enabled); reset ведёт в OFF, не в IDLE/RUN.",
         "Шаг 9: in.reset_request=false; in.valid=false; out=app_update(in); "
         "assert(out.state == STATE_OFF && !out.output_enabled);",
-        "Шаг 10: края питания: assert(power_input_evaluate(true, SUPPLY_MIN_V * 1000u).power_good); "
-        "assert(!power_input_evaluate(true, SUPPLY_MIN_V * 1000u - 1u).power_good); "
-        "assert(!power_input_evaluate(false, SUPPLY_MIN_V * 1000u).power_good);",
-        "Шаг 11: assert(diagnostics_count() > 0); журнал App писал события сценария.",
-        "В конце main верни 0. Других ожиданий состояний не выдумывай: таблица выше это контракт.",
     ]
+    if has_power:
+        lines.append(
+            "Шаг 10: края питания: assert(power_input_evaluate(true, SUPPLY_MIN_V * 1000u).power_good); "
+            "assert(!power_input_evaluate(true, SUPPLY_MIN_V * 1000u - 1u).power_good); "
+            "assert(!power_input_evaluate(false, SUPPLY_MIN_V * 1000u).power_good);")
+    if has_diagnostics:
+        lines.append("Шаг 11: assert(diagnostics_count() > 0); журнал App писал события сценария.")
+    lines.append("В конце main верни 0. Других ожиданий состояний не выдумывай: таблица выше это контракт.")
     if errors:
         lines += ["ПРЕДЫДУЩИЙ ВАРИАНТ ОТКЛОНЁН. Напиши заново, закрыв ошибки:"]
         lines += ["- " + str(err).splitlines()[0] for err in _dedupe_errors(errors)]
-    for rel in ("App/app.h", "App/power_input.h", "App/diagnostics.h"):
+    header_rels = ["App/app.h"]
+    if has_power:
+        header_rels.append("App/power_input.h")
+    if has_diagnostics:
+        header_rels.append("App/diagnostics.h")
+    for rel in header_rels:
         if rel in accepted:
             lines += ["", "--- Заголовок %s ---" % rel,
                       _header_signatures(accepted[rel]).strip()]
@@ -2217,7 +4208,7 @@ def _file_prompt(state, item, accepted, planned, errors=None, previous=None,
             brick = BRICKS[item["brick"]]
             lines += ["Правило МК: %s" % brick["mcu_rule"],
                       "Безопасное состояние: %s" % brick["safe"]]
-        if item["brick"] in ("pwm_output", "storage", "power_input"):
+        if item["brick"] in ("pwm_output", "storage", "power_input", "heater_output", "i2c_spi"):
             lines.append("Цифры ТЗ: " + ", ".join(
                 "%s=%s %s" % (k, _fmt_num(v["value"]), v["unit"])
                 for k, v in state.get("params", {}).items()))
@@ -2247,6 +4238,14 @@ def _file_prompt(state, item, accepted, planned, errors=None, previous=None,
         lines.append("Если хоть один переход в твоём коде не совпадает с таблицей, "
                      "перепиши ветку до ответа.")
         return "\n".join(lines)
+    if errors:
+        lines += ["ПРЕДЫДУЩИЙ ВАРИАНТ ОТКЛОНЁН. Напиши файл заново, "
+                  "закрыв именно эти ошибки:"]
+        lines += ["- " + e for e in _dedupe_errors(errors)]
+        lines.append("conflicting types означает: typedef уже есть в .h, "
+                     "в .c его не повторять, только #include заголовка.")
+        lines.append("unused parameter: параметр обязан использоваться "
+                     "или явно помечаться (void)параметр;")
     lines.append("Проект: %s" % state["title"])
     lines.append("Решения стыков ТЗ: источник команды PWM=%s; автор diagnostics=%s" % (
         choice_of(state, "pwm_command_source") or "не решено",
@@ -2548,7 +4547,7 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
         for reason in reasons:
             print("-", reason)
         return 2
-    ctx = ctx or 4096
+    ctx = ctx or (8192 if ":14b" in model.lower() or ":32b" in model.lower() else 6144)
     predict = predict or (1024 if ":3b" in model.lower() else 1536)
     root = os.path.join(directory, "MODEL-FILES")
     os.makedirs(root, exist_ok=True)
@@ -2594,7 +4593,7 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
             continue
         known = dict(system_files)
         known.update({p: accepted[p] for p in accepted if p != path})
-        code = modelcheck.normalize_code(path, accepted[path], planned, known)
+        code = _normalize(path, accepted[path], planned, known)
         errors = _candidate_errors(path, code, known, planned)
         defects = _defects(errors)
         revalidated[path] = {"code": code, "errors": errors}
@@ -2643,7 +4642,7 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
                                "model": rec.get("model", model), "source": "existing"})
         elif os.path.exists(existing):
             code = _strip_code_fence(open(existing, encoding="utf-8").read())
-            code = modelcheck.normalize_code(path, code, planned, accepted)
+            code = _normalize(path, code, planned, accepted)
             existing_errors = _candidate_errors(
                 path, code, accepted, sorted(accepted) + [path])
             candidates.append({"code": code, "errors": existing_errors,
@@ -2659,7 +4658,7 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
                 if not os.path.exists(candidate_path):
                     continue
                 code = _strip_code_fence(open(candidate_path, encoding="utf-8").read())
-                code = modelcheck.normalize_code(path, code, planned, accepted)
+                code = _normalize(path, code, planned, accepted)
                 salvage_errors = _candidate_errors(
                     path, code, accepted, sorted(accepted) + [path])
                 attempt_no = int(candidate_path.rsplit("attempt", 1)[1])
@@ -2720,7 +4719,7 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
                 print("BLOCKED: Ollama недоступна (%s). Принятые файлы сохранены." % exc)
                 return 2
             code = _strip_code_fence(raw)
-            code = modelcheck.normalize_code(path, code, planned, accepted)
+            code = _normalize(path, code, planned, accepted)
             errors = _candidate_errors(
                 path, code, accepted, sorted(accepted) + [path])
             if meta.get("done_reason") == "length":
@@ -2791,6 +4790,7 @@ def cmd_validate_model_files(directory, report_only=False):
     state = load_state(_state_path(directory))
     text = "\n".join(path + "\n" + code for path, code in files.items())
     errs = modelcheck.semantic_errors(text, files, state)
+    errs += _uncovered_brick_errors(state)
     errs += modelcheck.compile_errors(files)
     unique = _dedupe_errors(errs)
     import json

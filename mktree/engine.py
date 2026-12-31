@@ -6,10 +6,41 @@ import os
 import re
 
 from .catalog import BOARD_CAP, BRICKS
-from .tree import COMMON, NODES
+from .tree import COMMON, NODES, P
 
-VERSION = "mk-coder-tree 2.12 v46-truth-tables-reference-app (2026-12-30)"
+VERSION = "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)"
 UNKNOWN_TOKENS = {"?", "не знаю", "незнаю", "позже", "unknown"}
+# Кирпич без своих цифр не существует: ворота закрыты, миграция спросит.
+# Цифры универсальные, без привязки к конкретному МК.
+BRICK_REQUIRED_PARAMS = {
+    "i2c_spi": [P("bus_clock_hz", "Частота шины I2C/SPI?", "Гц", 1000, 10000000, True),
+                P("bus_timeout_ms", "Тайм-аут шины, дольше — недостоверно?", "мс", 1, 10000, True)],
+    "heater_output": [P("heater_period_s", "Период медленного PWM нагревателя?", "с", 1, 3600, True)],
+    "filter_tau": [P("filter_tau_ms", "Постоянная времени фильтра измерения?", "мс", 0, 600000, True),
+                   P("sensor_period_ms", "Период опроса датчика?", "мс", 1, 600000, True)],
+    "adc_sensor": [P("sensor_period_ms", "Период опроса датчика?", "мс", 1, 600000, True)],
+    "encoder": [P("encoder_max_hz", "Частота фронтов энкодера максимум?", "Гц", 1, 200000, True)],
+    "digital_input": [P("debounce_ms", "Антидребезг?", "мс", 0, 5000, True)],
+    "pulse_capture": [P("pulse_timeout_ms", "Нет импульсов дольше — недостоверно?", "мс", 1, 60000, True)],
+    "motor_output": [P("pwm_freq_hz", "Частота PWM мотора?", "Гц", 1, 200000, True),
+                     P("stall_current_a", "Ток заклинивания, предел отключения?", "А", 0.01, 500),
+                     P("stall_time_ms", "Заклинивание дольше — отключение?", "мс", 1, 60000, True)],
+    "relay_output": [P("min_off_s", "Минимальное время выключенного состояния?", "с", 0, 3600),
+                     P("contact_voltage_v", "Напряжение на контактах максимум?", "В", 1, 1000)],
+    "storage": [P("storage_min_write_interval_s", "Минимальный интервал записи в хранение?", "с", 0, 86400)],
+    "uart": [P("uart_baud", "Скорость UART?", "бод", 300, 3000000, True),
+             P("frame_period_ms", "Период кадров связи?", "мс", 1, 600000, True)],
+    "can": [P("can_baud", "Скорость CAN?", "бод", 10000, 1000000, True),
+            P("frame_period_ms", "Период кадров связи?", "мс", 1, 600000, True)],
+    "radio_link": [P("link_timeout_ms", "Потеря радиосвязи дольше — безопасное состояние?", "мс", 10, 600000, True),
+                   P("frame_period_ms", "Период кадров связи?", "мс", 1, 600000, True)],
+    "power_input": [P("supply_min_v", "Питание минимум?", "В", 1, 60),
+                    P("supply_max_v", "Питание максимум?", "В", 1, 60),
+                    P("logic_current_ma", "Ток логики максимум?", "мА", 1, 5000)],
+    "rtc_sleep": [P("sleep_current_ua", "Ток сна максимум?", "мкА", 1, 100000)],
+    "protection_interlock": [P("fault_time_ms", "Отключение аварии за?", "мс", 1, 60000, True)],
+}
+
 YES = {"д", "да", "y", "yes", "+"}
 NO = {"н", "нет", "n", "no", "-"}
 
@@ -212,11 +243,18 @@ def answer(state, token):
             _add_blocker(state, "Нет цифры: %s (%s)" % (spec["question"], spec["unit"]))
             _finish_if_empty(state)
             return "unknown"
+        rec = recommended_value(state, spec)
+        accepted_rec = token.lower() in ("=", "д", "да", "по умолчанию", "default")
+        if accepted_rec:
+            if rec is None:
+                raise AnswerError("Рекомендации для этой цифры нет: нужна своя цифра.")
+            token = str(rec)
         value = parse_number(token, spec)
         _snapshot(state)
         state["queue"].pop(0)
         state["params"][spec["key"]] = {
-            "value": value, "unit": spec["unit"], "question": spec["question"]}
+            "value": value, "unit": spec["unit"], "question": spec["question"],
+            "recommended": accepted_rec}
         _finish_if_empty(state)
         return spec["key"]
 
@@ -296,6 +334,14 @@ def cross_problems(state):
     pair("dac_min_v", "dac_max_v", "Диапазон DAC")
     pair("env_temp_min_c", "env_temp_max_c", "Температура среды")
 
+    for bid, specs in BRICK_REQUIRED_PARAMS.items():
+        if bid in state["bricks"]:
+            for spec in specs:
+                if spec["key"] not in p:
+                    problems.append(
+                        "Кирпич %s: нет обязательной цифры %s (%s). "
+                        "Ответь через migrate и tz, молча пункт ТЗ не пропускается."
+                        % (bid, spec["question"], spec["unit"]))
     if choice_of(state, "gateway_a") and \
             choice_of(state, "gateway_a") == choice_of(state, "gateway_b"):
         problems.append("Шлюз: обе стороны одинаковые — это не шлюз, а повтор ветки.")
@@ -326,6 +372,65 @@ def cross_problems(state):
                 "Авария за %s мс быстрее периода управления %s мс, а утверждённая "
                 "защита не аппаратная. Нужен HW предел или больший срок аварии."
                 % (_fmt(p["fault_time_ms"]), _fmt(p["control_period_ms"])))
+    pair("setpoint_min", "setpoint_max", "Диапазон уставки")
+    pair("output_min_percent", "output_max_percent", "Диапазон выхода регулятора")
+    pair("pulse_min_hz", "pulse_max_hz", "Диапазон импульсов")
+    if "meas_min" in p and "meas_max" in p:
+        span = p["meas_max"] - p["meas_min"]
+        if p.get("hysteresis", 0) >= span:
+            problems.append("Гистерезис не меньше диапазона измерения: регулирование невозможно.")
+        if p.get("meas_accuracy", 0) >= span / 2:
+            problems.append("Точность измерения грубее половины диапазона: цифра бессмысленна.")
+        for key in ("setpoint_min", "setpoint_max"):
+            if key in p and not p["meas_min"] <= p[key] <= p["meas_max"]:
+                problems.append("Уставка %s вне диапазона измерения." % key)
+    if "hysteresis" in p and "meas_accuracy" in p and \
+            p["meas_accuracy"] >= p["hysteresis"] and p["hysteresis"] > 0:
+        problems.append("Точность измерения не лучше гистерезиса: контур будет дёргаться от шума.")
+    if "sensor_period_ms" in p and "sensor_fail_ms" in p and \
+            p["sensor_fail_ms"] <= p["sensor_period_ms"]:
+        problems.append("Тайм-аут датчика не больше периода опроса: авария на каждом опросе.")
+    if "filter_tau_ms" in p and "sensor_period_ms" in p and \
+            0 < p["filter_tau_ms"] < p["sensor_period_ms"]:
+        problems.append("Постоянная фильтра меньше периода опроса: фильтр не работает.")
+    if "plant_tau_s" in p and "control_period_ms" in p and \
+            p["control_period_ms"] > p["plant_tau_s"] * 200:
+        problems.append("Период управления больше tau/5 объекта: контур неустойчив по дискретизации.")
+    if "settling_time_s" in p and "dead_time_s" in p and \
+            p["settling_time_s"] <= p["dead_time_s"]:
+        problems.append("Время установления не больше запаздывания: физически невозможно.")
+    if "heater_period_s" in p and "control_period_ms" in p and \
+            p["heater_period_s"] * 100 < p["control_period_ms"]:
+        problems.append("Период нагревателя меньше десяти периодов управления: скважность не разрешить.")
+    if "accept_fault_ms" in p and "fault_time_ms" in p and \
+            p["accept_fault_ms"] > p["fault_time_ms"]:
+        problems.append("Приёмка доказывает аварию медленнее, чем обещает ТЗ.")
+    if "scope_sample_rate_hz" in p and "scope_bandwidth_hz" in p and \
+            p["scope_sample_rate_hz"] < 2 * p["scope_bandwidth_hz"]:
+        problems.append("Дискретизация захвата ниже удвоенной полосы: алиасинг гарантирован.")
+    if "scope_sample_rate_hz" in p and "scope_record_ms" in p and \
+            p["scope_sample_rate_hz"] * p["scope_record_ms"] / 1000 > BOARD_CAP["BOARD_CAP_RAM_KB"] * 512:
+        problems.append("Запись захвата не влезает в RAM профиля даже по одному байту на отсчёт с запасом.")
+    if "pwm_output" in state["bricks"] and \
+            "pwm_freq_hz" not in p and "pwm_freq_min_hz" not in p:
+        problems.append("Кирпич pwm_output: нет частоты PWM ни одной цифрой.")
+    if choice_of(state, "measured") == "open_loop" and \
+            choice_of(state, "pwm_command_source") == "control_loop":
+        problems.append("Разомкнутое управление и контур по измерению одновременно: противоречие.")
+    if choice_of(state, "pwm_command_source") == "control_loop" and \
+            choice_of(state, "tau") in (None, "unknown", "not_applicable"):
+        problems.append("Команда от контура, а закон регулирования не выбран: migrate и узел tau.")
+    if choice_of(state, "tau") not in (None, "unknown", "not_applicable") and \
+            choice_of(state, "measured") == "open_loop":
+        problems.append("Закон регулирования выбран, а измерения нет: контур без датчика.")
+    for brick, node, label in (
+            ("diagnostics", "diagnostics_writer", "кто пишет diagnostics"),):
+        if brick not in state["bricks"] and \
+                choice_of(state, node) not in (None, "unknown", "not_applicable"):
+            problems.append("Решено про %s, а кирпича в проекте нет: ответ лишний или кирпич потерян." % label)
+    if not ({"pwm_output", "heater_output", "motor_output"} & set(state["bricks"])) and \
+            choice_of(state, "pwm_command_source") not in (None, "unknown", "not_applicable"):
+        problems.append("Источник команды PWM решён, а PWM-выхода в проекте нет.")
     # Потолок профиля сильного МК класса G474.
     used = {}
     for bid, rec in state["bricks"].items():
@@ -348,38 +453,110 @@ def cross_problems(state):
     return problems
 
 
-JOINT_DECISION_NODES = ("pwm_command_source", "diagnostics_writer")
+JOINT_DECISION_NODES = ("pwm_command_source", "diagnostics_writer", "tau")
 
 
 def missing_joint_decisions(state):
     """Новые решения стыков, которых нет в старом state.json."""
     queued = {q.get("id") for q in state["queue"] if q.get("type") == "node"}
     return [node for node in JOINT_DECISION_NODES
-            if choice_of(state, node) is None and node not in queued]
+            if choice_of(state, node) is None and node not in queued
+            and (node != "tau" or choice_of(state, "purpose") == "controller")]
 
 
 def queue_missing_joint_decisions(state):
     """Миграция старого ТЗ: добавить только недостающие вопросы в конец."""
     missing = missing_joint_decisions(state)
     state["queue"].extend({"type": "node", "id": node} for node in missing)
+    queued_params = {q["spec"]["key"] for q in state["queue"]
+                     if q.get("type") == "param"}
+    for bid, specs in BRICK_REQUIRED_PARAMS.items():
+        if bid in state["bricks"]:
+            for spec in specs:
+                if spec["key"] not in state["params"] and \
+                        spec["key"] not in queued_params:
+                    state["queue"].append(
+                        {"type": "param", "spec": spec,
+                         "source": "миграция: обязательная цифра кирпича %s" % bid})
+                    queued_params.add(spec["key"])
+                    missing.append(spec["key"])
     if missing:
         state["done"] = False
         state["version"] = VERSION
     return missing
 
 
+# Рекомендации дерева по классу объекта. Это стартовая точка владельца,
+# а не замер: принятая рекомендация помечается в params.
+OBJECT_PROFILES = {
+    "heater": {"plant_tau_s": 600, "dead_time_s": 30, "settling_time_s": 1800,
+               "overshoot_percent": 5, "sensor_period_ms": 1000,
+               "sensor_fail_ms": 5000, "filter_tau_ms": 5000,
+               "heater_period_s": 10, "output_min_percent": 0,
+               "output_max_percent": 100, "integral_limit_percent": 100},
+    "fan": {"plant_tau_s": 5, "dead_time_s": 1, "settling_time_s": 20,
+            "overshoot_percent": 10, "sensor_period_ms": 100,
+            "sensor_fail_ms": 1000, "filter_tau_ms": 200,
+            "output_min_percent": 0, "output_max_percent": 100,
+            "integral_limit_percent": 100, "pwm_freq_hz": 25000, "ramp_s": 2},
+    "motor": {"plant_tau_s": 1, "dead_time_s": 0.1, "settling_time_s": 3,
+              "overshoot_percent": 10, "sensor_period_ms": 10,
+              "sensor_fail_ms": 200, "filter_tau_ms": 50,
+              "output_min_percent": -100, "output_max_percent": 100,
+              "integral_limit_percent": 100, "pwm_freq_hz": 20000, "ramp_s": 1},
+    "light": {"plant_tau_s": 0.1, "dead_time_s": 0, "settling_time_s": 0.5,
+              "overshoot_percent": 0, "sensor_period_ms": 50,
+              "sensor_fail_ms": 500, "filter_tau_ms": 100,
+              "output_min_percent": 0, "output_max_percent": 100,
+              "integral_limit_percent": 100, "pwm_freq_hz": 1000},
+    "relay_load": {"sensor_period_ms": 100, "sensor_fail_ms": 1000,
+                   "filter_tau_ms": 200, "min_on_s": 1, "min_off_s": 1},
+    "valve": {"sensor_period_ms": 100, "sensor_fail_ms": 1000,
+              "filter_tau_ms": 200, "cooldown_s": 60},
+    "bldc_foc": {"plant_tau_s": 0.05, "dead_time_s": 0.001,
+                 "settling_time_s": 0.2, "overshoot_percent": 10,
+                 "sensor_period_ms": 1, "sensor_fail_ms": 50,
+                 "filter_tau_ms": 5, "output_min_percent": -100,
+                 "output_max_percent": 100, "integral_limit_percent": 100},
+}
+KEY_DEFAULTS = {
+    "bus_clock_hz": 100000, "bus_timeout_ms": 100, "encoder_max_hz": 1000,
+    "storage_min_write_interval_s": 10, "debounce_ms": 20,
+    "confirm_ms": 1000, "frame_period_ms": 100, "uart_baud": 115200,
+    "can_baud": 500000, "link_timeout_ms": 1000, "hysteresis": 0.5,
+    "fault_time_ms": 100, "accept_fault_ms": 100,
+}
+
+def recommended_value(state, spec):
+    key = spec["key"]
+    obj = choice_of(state, "controlled_object")
+    prof = OBJECT_PROFILES.get(obj, {})
+    if key in prof:
+        return prof[key]
+    if key in ("setpoint_min", "setpoint_max"):
+        if obj == "heater" and choice_of(state, "measured") == "temperature":
+            return 35 if key == "setpoint_min" else 40
+        p = {k: v["value"] for k, v in state["params"].items()}
+        if "meas_min" in p and "meas_max" in p:
+            span = p["meas_max"] - p["meas_min"]
+            return p["meas_min"] + span * (0.25 if key == "setpoint_min" else 0.75)
+        return None
+    if key in KEY_DEFAULTS:
+        return KEY_DEFAULTS[key]
+    return None
+
 def realism_warnings(state):
     """Проверка реалистичности цифрами и рекомендации владельцу.
     Предупреждение не спорит с владельцем, но показывает цену решения."""
     w=[]; p={k:v["value"] for k,v in state["params"].items()}
-    if p.get("load_current_max_a",0)>=20:
-        w.append("Ток нагрузки %s А: проверь провод, разъём, тепло драйвера и защиту; рекомендация — HW предел и замер нагрева на стенде."%_fmt(p["load_current_max_a"]))
-    if p.get("logic_current_max_ma",999)<=5:
-        w.append("Ток логики %s мА очень мал для МК+дисплея; рекомендация — пересчитать потребление по даташитам или поднять предел."%_fmt(p["logic_current_max_ma"]))
+    if p.get("output_current_a",0)>=20:
+        w.append("Ток нагрузки %s А: проверь провод, разъём, тепло драйвера и защиту; рекомендация — HW предел и замер нагрева на стенде."%_fmt(p["output_current_a"]))
+    if p.get("logic_current_ma",999)<=5:
+        w.append("Ток логики %s мА очень мал для МК+дисплея; рекомендация — пересчитать потребление по даташитам или поднять предел."%_fmt(p["logic_current_ma"]))
     if p.get("fault_time_ms",999)<=5:
         w.append("Авария за %s мс: программный цикл может не успеть; рекомендация — аппаратный компаратор/драйвер с защитой HW."%_fmt(p["fault_time_ms"]))
-    if p.get("pwm_freq_max_hz",0)>=100000 and p.get("duty_step_percent",99)<=0.1:
-        w.append("PWM %s Гц с шагом %s%% требует высокого timer_clk; рекомендация — CALC разрешения таймера до выбора МК."%(_fmt(p["pwm_freq_max_hz"]),_fmt(p["duty_step_percent"])))
+    if p.get("pwm_freq_max_hz",0)>=100000 and p.get("pwm_step_percent",99)<=0.1:
+        w.append("PWM %s Гц с шагом %s%% требует высокого timer_clk; рекомендация — CALC разрешения таймера до выбора МК."%(_fmt(p["pwm_freq_max_hz"]),_fmt(p["pwm_step_percent"])))
     if p.get("supply_max_v",0)-p.get("supply_min_v",0)>=12:
         w.append("Широкий диапазон питания %s..%s В: проверь тепло стабилизатора и броски; рекомендация — импульсный DC/DC или готовый модуль."%(_fmt(p["supply_min_v"]),_fmt(p["supply_max_v"])))
     return w

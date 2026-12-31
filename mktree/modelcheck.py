@@ -339,7 +339,9 @@ def semantic_errors(text, files, state=None):
     if state:
         bricks = [bid for bid, rec in state.get("bricks", {}).items()
                   if rec.get("approved") is not None]
-    if "pwm_output" in bricks or "pwm" in lower:
+    # Частота обязательна только быстрому PWM. Медленный PWM нагревателя
+    # живёт периодом секунд, слово pwm в тексте частотой не является.
+    if "pwm_output" in bricks or (not bricks and "pwm" in lower):
         app_code = "\n".join(c for p, c in files.items() if p.startswith("App/")).lower()
         if not re.search(r"freq", app_code):
             errs.append("PWM без частоты: только скважность, расчёта периода нет")
