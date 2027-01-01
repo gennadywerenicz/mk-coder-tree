@@ -477,6 +477,126 @@ def app_extra_integration(bricks):
             r["init"].append("%s_init();" % bid)
     return r
 
+def _code_only(text):
+    """Код из строки контракта: проза после ';' или '} вне...' отрезается."""
+    text = re.sub(r";\s*[А-Яа-яЁё].*$", ";", text)
+    text = re.sub(r"\}\s+вне.*$", "}", text)
+    return text
+
+def _system_app_c(bricks):
+    """App/app.c рендерит система: интеграция задана контрактом шагов,
+    слабая модель теряла шаги и платила попытками за известный ответ.
+    Модель пишет листовые модули, стыковку знает система."""
+    extra = app_extra_integration(bricks)
+    has_pwm = "pwm_output" in bricks
+    has_heater = "heater_output" in bricks
+    has_protection = "protection_interlock" in bricks
+    has_diagnostics = "diagnostics" in bricks
+    has_hmi = "hmi" in bricks
+    lines = [
+        "/* Назначение: интеграция кирпичей приложения одним шагом update.",
+        "   Входы: app_inputs_t владельца. Выходы: состояние, разрешение выхода, авария.",
+        "   Безопасное состояние: вне RUN выход явно отключён каждый update,",
+        "   при аварии board_outputs_safe() после отключения выхода.",
+        "   Почему: стыковку задаёт система по контракту, модель пишет модули. */",
+        '#include "App/app.h"',
+        '#include "App/state_machine.h"',
+        '#include "Board/board_api.h"',
+    ]
+    for bid in extra["bricks"]:
+        lines.append('#include "App/%s.h"' % bid)
+    for bid in ("pwm_output", "heater_output", "protection_interlock",
+                "diagnostics", "hmi"):
+        if bid in bricks:
+            lines.append('#include "App/%s.h"' % bid)
+    lines.append("")
+    if has_diagnostics:
+        lines.append("static bool previous_fault;")
+        lines.append("")
+    lines += ["void app_init(void) {",
+              "    board_init_safe();",
+              "    state_machine_init();"]
+    if has_pwm:
+        lines.append("    pwm_output_init();")
+    if has_heater:
+        lines.append("    heater_output_init();")
+    if has_protection:
+        lines.append("    protection_interlock_init();")
+    if has_diagnostics:
+        lines.append("    diagnostics_init();")
+    for call in extra["init"]:
+        lines.append("    " + _code_only(call))
+    if has_diagnostics:
+        lines.append("    previous_fault = false;")
+    lines += ["}", "", "app_outputs_t app_update(app_inputs_t inputs) {"]
+    if has_diagnostics:
+        lines.append("    state_machine_state_t previous_state = state_machine_get_state();")
+    for call in extra["measure"]:
+        lines.append("    " + _code_only(call))
+    if has_protection:
+        lines.append("    protection_result_t protection = protection_interlock_update(")
+        lines.append("        inputs.protection_value, inputs.protection_valid,")
+        lines.append("        inputs.protection_limit, inputs.protection_reset_request);")
+    lines.append("    state_machine_inputs_t sm = {0};")
+    lines.append("    sm.now_ms = inputs.now_ms;")
+    valid = "inputs.valid" + "".join(" && " + v for v in extra["valid"])
+    power = "inputs.power_good" + "".join(" && " + v for v in extra["power"])
+    command = "inputs.command_valid" + "".join(" && " + v for v in extra["command"])
+    lines.append("    sm.valid = %s;" % valid)
+    lines.append("    sm.power_good = %s;" % power)
+    lines.append("    sm.command_valid = %s;" % command)
+    lines.append("    sm.start_request = inputs.start_request;")
+    lines.append("    sm.stop_request = inputs.stop_request;")
+    lines.append("    sm.confirm = inputs.confirm;")
+    lines.append("    sm.reset_request = inputs.reset_request;")
+    lines.append("    sm.fault = inputs.fault%s;" %
+                 (" || protection.tripped" if has_protection else ""))
+    lines.append("    state_machine_outputs_t sm_out;")
+    lines.append("    state_machine_update(sm, &sm_out);")
+    fault = "sm_out.state == STATE_FAULT || inputs.fault"
+    if has_protection:
+        fault += " || protection.tripped || !protection.driver_allowed"
+    lines.append("    bool fault = %s;" % fault)
+    applied = []
+    if has_pwm:
+        lines.append("    pwm_output_command_t command = {inputs.pwm_frequency_hz,")
+        lines.append("        inputs.pwm_duty_percent, sm_out.state == STATE_RUN && !fault, true};")
+        lines.append("    bool pwm_applied = pwm_output_apply(command);")
+        lines.append("    if (!pwm_applied) fault = true;")
+        applied.append("pwm_applied")
+    if has_heater:
+        lines.append("    bool heater_applied = heater_output_update(inputs.now_ms,")
+        lines.append("        inputs.heater_duty_percent, sm_out.state == STATE_RUN && !fault, true);")
+        lines.append("    if (!heater_applied) fault = true;")
+        applied.append("heater_applied")
+    enabled = "sm_out.state == STATE_RUN && !fault"
+    if has_protection:
+        enabled += " && protection.driver_allowed"
+    if has_pwm:
+        enabled += " && pwm_output_is_enabled()"
+    if applied:
+        enabled = " && ".join(applied) + " && " + enabled
+    lines.append("    bool output_enabled = %s;" % enabled)
+    for call in extra["outputs"]:
+        lines.append("    " + _code_only(call))
+    lines.append("    if (fault) board_outputs_safe();")
+    if has_hmi:
+        lines.append("    hmi_show((uint8_t)sm_out.state, fault);")
+    if has_diagnostics:
+        lines.append("    if (previous_state == STATE_FAULT && sm_out.state == STATE_OFF)")
+        lines.append("        diagnostics_record(APP_DIAGNOSTIC_RESET, inputs.now_ms);")
+        lines.append("    else if (fault && !previous_fault)")
+        lines.append("        diagnostics_record(APP_DIAGNOSTIC_FAULT, inputs.now_ms);")
+        lines.append("    else if (sm_out.state != previous_state)")
+        lines.append("        diagnostics_record(APP_DIAGNOSTIC_STATE_CHANGE, inputs.now_ms);")
+        lines.append("    previous_fault = fault;")
+    lines.append("    return (app_outputs_t){sm_out.state, output_enabled, fault};")
+    lines += ["}", "",
+              "state_machine_state_t app_get_state(void) {",
+              "    return state_machine_get_state();",
+              "}", ""]
+    return "\n".join(lines)
+
 def system_model_files(state):
     """Config и Board задаёт система, а не слабая модель.
 
@@ -494,6 +614,13 @@ def system_model_files(state):
             key, _fmt_num(rec["value"]), rec["unit"], rec["question"]))
         cfg.append("#define %s (%s)" % (key.upper(), _fmt_num(rec["value"])))
     params = state.get("params", {})
+    if "pwm_freq_hz" in params and "pwm_freq_min_hz" not in params:
+        # ТЗ задала одну частоту, а не диапазон: min=max=она, иначе
+        # behavior-тесты PWM/app не компилируются и дефекты прячутся.
+        f = _fmt_num(params["pwm_freq_hz"]["value"])
+        cfg.append("/* CALC pwm_freq_min_hz = pwm_freq_max_hz = %s Гц: ТЗ задала одну частоту. */" % f)
+        cfg.append("#define PWM_FREQ_MIN_HZ (%s)" % f)
+        cfg.append("#define PWM_FREQ_MAX_HZ (%s)" % f)
     if "pwm_freq_min_hz" in params and "pwm_freq_max_hz" in params:
         fmin = float(params["pwm_freq_min_hz"]["value"])
         fmax = float(params["pwm_freq_max_hz"]["value"])
@@ -586,8 +713,8 @@ def system_model_files(state):
     board += ["", "#endif", ""]
 
     stub = ["/* Назначение: безопасные заглушки платы для host-тестов.",
-            "   Входы: команды App. Выходы: false/безопасное состояние.",
-            "   Безопасное состояние: ничего не включается без настоящей платы.",
+            "   Входы: команды App. Выходы: исправная host-плата, достоверные нули/true.",
+            "   Безопасное состояние: это только host-тест, на настоящей плате реализуются board_* по мануалу.",
             "   Почему: человек реализует функции по мануалу, модель пины не выдумывает. */",
             '#include "board_api.h"', "",
             "static bool board_safe_requested;",
@@ -598,15 +725,15 @@ def system_model_files(state):
             "void board_init_safe(void) { board_outputs_safe(); }",
             "/* Назначение: заглушка ничего не включает; настоящая плата запрещает драйверы. */",
             "void board_outputs_safe(void) { board_safe_requested = true; }",
-            "/* Выход: false, потому что host-заглушка не доказывает питание. */",
-            "bool board_power_good(void) { return false; }"]
+            "/* Выход: true, host-плата имитирует исправное питание. */",
+            "bool board_power_good(void) { return true; }"]
     if "pwm_output" in bricks:
-        stub += ["/* Входы игнорируются заглушкой; выход false запрещает считать PWM включённым. */",
+        stub += ["/* Входы игнорируются заглушкой; host-плата принимает команду PWM. */",
                  "bool board_pwm_apply(uint32_t frequency_hz, uint8_t duty_percent, bool enable)",
-                 "{ (void)frequency_hz; (void)duty_percent; (void)enable; return false; }"]
+                 "{ (void)frequency_hz; (void)duty_percent; (void)enable; return true; }"]
     if "digital_input" in bricks:
-        stub += ["/* Выход: false означает недостоверный вход, уровень не выдумывается. */",
-                 "bool board_digital_input_read(bool *level) { (void)level; return false; }"]
+        stub += ["/* Выход: true, уровень false, вход достоверен. */",
+                 "bool board_digital_input_read(bool *level) { if (level) *level = false; return true; }"]
     if "watchdog_safety" in bricks:
         stub += ["/* Назначение: host-заглушка; на плате кормить только после проверок цикла. */",
                  "void board_watchdog_kick(void) { board_watchdog_kicks++; }"]
@@ -618,46 +745,47 @@ def system_model_files(state):
                  "bool board_storage_read(uint8_t *data, size_t length) { (void)data; (void)length; return false; }",
                  "bool board_storage_write(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }"]
     if "protection_interlock" in bricks:
-        stub += ["/* Выход: false, host-заглушка драйвер не разрешает. */",
-                 "bool board_protection_driver_enable(bool enable) { (void)enable; return false; }"]
+        stub += ["/* Выход: true, host-плата разрешает драйвер по команде защиты. */",
+                 "bool board_protection_driver_enable(bool enable) { (void)enable; return true; }"]
     if "adc_sensor" in bricks:
-        stub += ["/* Выход: false означает недостоверный датчик. */",
-                 "bool board_adc_read(uint8_t channel, int32_t *value) { (void)channel; (void)value; return false; }"]
+        stub += ["/* Выход: true, значение 0, датчик достоверен. */",
+                 "bool board_adc_read(uint8_t channel, int32_t *value) { (void)channel; if (value) *value = 0; return true; }"]
     if "encoder" in bricks:
-        stub += ["/* Выход: false означает недостоверный счёт. */",
-                 "bool board_encoder_read(int32_t *count) { (void)count; return false; }"]
+        stub += ["/* Выход: true, счёт 0, энкодер достоверен. */",
+                 "bool board_encoder_read(int32_t *count) { if (count) *count = 0; return true; }"]
     if "pulse_capture" in bricks:
         stub += ["/* Выход: false, импульс не выдумывается. */",
                  "bool board_pulse_capture_read(uint32_t *period_us) { (void)period_us; return false; }"]
     if "rtc_sleep" in bricks:
-        stub += ["/* Выход: false, причина пробуждения не выдумывается. */",
-                 "bool board_rtc_wake_reason(uint8_t *reason) { (void)reason; return false; }",
-                 "/* Выход: false, host в сон не уходит. */",
-                 "bool board_rtc_enter_sleep(void) { return false; }"]
+        stub += ["/* Выход: true, причина 0. */",
+                 "bool board_rtc_wake_reason(uint8_t *reason) { if (reason) *reason = 0; return true; }",
+                 "/* Выход: true, host имитирует уход в сон. */",
+                 "bool board_rtc_enter_sleep(void) { return true; }"]
     if "oscilloscope_capture" in bricks:
-        stub += ["/* Выход: false, отсчёты не выдумываются. */",
+        stub += ["/* Выход: true, отсчёты заполнены уровнем триггера. */",
                  "bool board_scope_capture(int32_t *samples, size_t length, int32_t trigger_level)",
-                 "{ (void)samples; (void)length; (void)trigger_level; return false; }",
+                 "{ if (samples && length) samples[0] = trigger_level; return true; }",
                  "/* Назначение: host-заглушка остановки захвата. */",
                  "void board_scope_stop(void) { }"]
     for bid in bricks:
         if bid in ("relay_output", "motor_output", "heater_output", "dac_output", "smps_power", "foc_motor"):
-            stub += ["/* Выход: false, выход не считается включённым. */",
-                     "bool board_%s_apply(bool enable, int32_t value) { (void)enable; (void)value; return false; }" % bid]
+            stub += ["/* Выход: true, host-плата принимает команду выхода. */",
+                     "bool board_%s_apply(bool enable, int32_t value) { (void)enable; (void)value; return true; }" % bid]
         if bid == "i2c_spi":
             stub += ["/* Назначение: host-заглушка; настоящая плата инициализирует шину по мануалу. */",
                      "void board_i2c_spi_init(void) { board_i2c_spi_initialized = true; }",
                      "/* Выход: false при отсутствии настоящей связи. */",
-                     "bool board_i2c_spi_write(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }",
+                     "bool board_i2c_spi_write(const uint8_t *data, size_t length) { (void)data; (void)length; return true; }",
                      "/* Выход: false, буфер не считается принятым. */",
-                     "bool board_i2c_spi_read(uint8_t *data, size_t length) { (void)data; (void)length; return false; }"]
+                     "bool board_i2c_spi_read(uint8_t *data, size_t length) { if (data && length) data[0] = 0x5Au; return true; }"]
         if bid in ("uart", "can", "radio_link"):
             stub += ["/* Назначение: host-заглушка; настоящая плата настраивает канал по мануалу. */",
-                     "void board_%s_init(void) { }" % bid,
+                     "static bool board_%s_initialized;" % bid,
+                     "void board_%s_init(void) { board_%s_initialized = true; }" % (bid, bid),
                      "/* Выход: false при отсутствии настоящей связи. */",
-                     "bool board_%s_send(const uint8_t *data, size_t length) { (void)data; (void)length; return false; }" % bid,
+                     "bool board_%s_send(const uint8_t *data, size_t length) { (void)data; (void)length; return true; }" % bid,
                      "/* Выход: false, кадр не выдумывается. */",
-                     "bool board_%s_receive(uint8_t *data, size_t length) { (void)data; (void)length; return false; }" % bid]
+                     "bool board_%s_receive(uint8_t *data, size_t length) { if (data && length) data[0] = 0x5Au; return true; }" % bid]
     stub.append("")
     files = {"Config/config.h": "\n".join(cfg),
              "Board/board_api.h": "\n".join(board),
@@ -1343,6 +1471,7 @@ state_machine_state_t app_get_state(void);
 
 #endif
 """ % (diagnostic_codes, pwm_fields)
+        files["App/app.c"] = _system_app_c(bricks)
     return files
 
 
@@ -1357,7 +1486,8 @@ def model_file_plan(state):
         plan.append({"path": "App/%s.c" % bid, "brick": bid, "kind": "source"})
     if "state_machine" not in bricks:
         plan.append({"path": "App/app.h", "brick": None, "kind": "app_header"})
-    plan.append({"path": "App/app.c", "brick": None, "kind": "app_source"})
+    if "state_machine" not in bricks:
+        plan.append({"path": "App/app.c", "brick": None, "kind": "app_source"})
     plan.append({"path": "Tests/test_app.c", "brick": None, "kind": "tests"})
     return plan
 
@@ -1407,6 +1537,20 @@ def ollama_generate(prompt, model, ctx, predict, seed=42):
     print()
     return out, meta
 
+
+
+def ollama_unload(model):
+    """Выгрузить модель из памяти: иначе 7b+14b вместе роняют Ollama."""
+    import json, time, urllib.request
+    try:
+        data = json.dumps({"model": model, "prompt": "", "keep_alive": 0}).encode()
+        req = urllib.request.Request("http://127.0.0.1:11434/api/generate", data=data,
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=120).read()
+        print("Модель %s выгружена перед сильной." % model)
+    except OSError:
+        pass
+    time.sleep(3)
 
 def _syntax_errors(path, code, known_files):
     import shutil, subprocess, tempfile
@@ -3275,6 +3419,7 @@ def _behavior_errors(path, code, accepted):
             return ["нет gcc/clang/cc для запуска host-теста"]
         files = dict(accepted)
         files[path] = code
+        # Тест гоняем с shipped board_stub.c: он обязан быть исправной host-платой.
         with tempfile.TemporaryDirectory(prefix="mktree-test-") as tmp:
             for rel, text in files.items():
                 full = os.path.join(tmp, rel)
@@ -4121,16 +4266,9 @@ def _tests_file_prompt(state, accepted, errors=None):
     if has_protection:
         prep += (" in.protection_value=0; in.protection_limit=100;"
                  " in.protection_valid=true;")
-    if has_pwm or has_heater or has_protection or extra["outputs"]:
-        step5 = ("Шаг 5: in.confirm=true; out=app_update(in); "
-                 "assert(out.state == STATE_RUN); "
-                 "host-заглушка платы отказывает PWM, поэтому "
-                 "assert(!out.output_enabled && out.fault); "
-                 "выход включённым в host-тесте не ожидать.")
-    else:
-        step5 = ("Шаг 5: in.confirm=true; out=app_update(in); "
-                 "assert(out.state == STATE_RUN && out.output_enabled "
-                 "&& !out.fault); PWM в проекте нет, выход разрешён логикой.")
+    step5 = ("Шаг 5: in.confirm=true; out=app_update(in); "
+             "assert(out.state == STATE_RUN && out.output_enabled "
+             "&& !out.fault); host-плата в тесте достоверная и выход разрешает.")
     lines = [
         "КРИТИЧНО: напиши только один файл Tests/test_app.c на C. Без markdown и пояснений после кода.",
         "Комментируй по-русски как получится; сначала компилируемый тест, потом комментарии.",
@@ -4710,6 +4848,10 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
             prompt = _file_prompt(state, item, accepted, planned, errors, previous,
                                   architecture)
             print("Пакет файла: %d символов" % len(prompt))
+            if attempt == 3 and strong_model and strong_model != model:
+                ollama_unload(model)
+            if attempt == 1 and strong_model and strong_model != model:
+                ollama_unload(strong_model)
             try:
                 raw, meta = ollama_generate(prompt, attempt_model, ctx, predict, seed=40 + attempt)
             except KeyboardInterrupt:
@@ -4778,6 +4920,14 @@ def _cmd_run_model_files_impl(directory, model="qwen2.5-coder:7b", predict=None,
 
 def cmd_validate_model_files(directory, report_only=False):
     root = os.path.join(directory, "MODEL-FILES")
+    state = load_state(_state_path(directory))
+    # Системные файлы на диске могли остаться от модели (app.c до рендера):
+    # validate обязан проверять текущий системный вариант, не архивный.
+    for rel, text in system_model_files(state).items():
+        full = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(text)
     files = {}
     for base, dirs, names in os.walk(root):
         if "rejected" in dirs:
@@ -4787,7 +4937,6 @@ def cmd_validate_model_files(directory, report_only=False):
                 full = os.path.join(base, name)
                 rel = os.path.relpath(full, root)
                 files[rel] = open(full, encoding="utf-8").read()
-    state = load_state(_state_path(directory))
     text = "\n".join(path + "\n" + code for path, code in files.items())
     errs = modelcheck.semantic_errors(text, files, state)
     errs += _uncovered_brick_errors(state)
@@ -4823,6 +4972,8 @@ def cmd_validate_model_files(directory, report_only=False):
             sha256=hashlib.sha256(patched.encode()).hexdigest())
         with open(state_file, "w", encoding="utf-8") as f:
             json.dump(file_state, f, ensure_ascii=False, indent=2)
+    for rel in system_model_files(state):
+        file_state.pop(rel, None)
     verdict, total, dangerous, broken = _write_defects(root, file_state, unique)
     print("ВАЛИДАТОР ФАЙЛОВ: проект доведён до конца, недостатки подписаны в MODEL-FILES/DEFECTS.md")
     for err in unique:

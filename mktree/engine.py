@@ -120,6 +120,20 @@ def _brick_items(state, brick_ids):
     return items
 
 
+def _approved_items(state, bid, idx):
+    """После утверждения: зависимости варианта и обязательные цифры кирпича.
+    Раньше цифры ставила только миграция, свежий поток упирался в ворота."""
+    deps = BRICKS[bid]["variants"][idx].get("bricks", [])
+    items = _brick_items(state, deps)
+    # Цифры перед следующим узлом: не ломать соседние варианты и
+    # параметры текущего узла, но и не уезжать в конец ТЗ.
+    params = _param_items(state, BRICK_REQUIRED_PARAMS.get(bid, []),
+                          "обязательная цифра кирпича %s" % bid)
+    pos = next((i for i, q in enumerate(state["queue"])
+                if q.get("type") == "node"), len(state["queue"]))
+    state["queue"][pos:pos] = params
+    return items
+
 def _param_items(state, params, source):
     items = []
     for spec in params:
@@ -207,8 +221,7 @@ def answer(state, token):
             if 0 <= idx < len(BRICKS[bid]["variants"]):
                 _snapshot(state); state["queue"].pop(0)
                 state["bricks"][bid]["approved"] = idx
-                deps = BRICKS[bid]["variants"][idx].get("bricks", [])
-                _insert_front(state, _brick_items(state, deps)); _finish_if_empty(state)
+                _insert_front(state, _approved_items(state, bid, idx)); _finish_if_empty(state)
                 return "approved"
         if low not in YES and low not in NO:
             raise AnswerError("Вариант утверждается явно: «д» — утвердить, "
@@ -220,8 +233,7 @@ def answer(state, token):
             state["bricks"][bid]["approved"] = idx
             # Зависимости варианта (внешний ADC -> интерфейс) спрашиваем сразу,
             # иначе стык потеряется между кирпичами.
-            deps = BRICKS[bid]["variants"][idx].get("bricks", [])
-            _insert_front(state, _brick_items(state, deps))
+            _insert_front(state, _approved_items(state, bid, idx))
             _finish_if_empty(state)
             return "approved"
         state["bricks"][bid]["rejected"].append(idx)

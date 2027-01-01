@@ -14,6 +14,8 @@
 #define CFG_OUTPUT_CURRENT_A (3)
 /* Антидребезг входа разрешения?, мс */
 #define CFG_DEBOUNCE_MS (20)
+/* Отключение аварии за?, мс */
+#define CFG_FAULT_TIME_MS (100)
 /* Температура среды минимум?, °C */
 #define CFG_ENV_TEMP_MIN_C (-20)
 /* Температура среды максимум?, °C */
@@ -24,14 +26,20 @@
 #define CFG_SUPPLY_MAX_V (16)
 /* Ток логики максимум?, мА */
 #define CFG_LOGIC_CURRENT_MA (100)
-/* Отключение аварии за?, мс */
-#define CFG_FAULT_TIME_MS (100)
 /* Период управления?, мс */
 #define CFG_CONTROL_PERIOD_MS (10)
 /* Подтверждение включения удержанием?, мс */
 #define CFG_CONFIRM_MS (1000)
+/* Частота шины дисплея/памяти?, Гц */
+#define CFG_BUS_CLOCK_HZ (100000)
+/* Тайм-аут шины, дольше — недостоверно?, мс */
+#define CFG_BUS_TIMEOUT_MS (100)
+/* Частота фронтов энкодера максимум?, Гц */
+#define CFG_ENCODER_MAX_HZ (1000)
 /* Объём настроек?, байт */
 #define CFG_SETTINGS_BYTES (64)
+/* Минимальный интервал записи в хранение?, с */
+#define CFG_STORAGE_MIN_WRITE_INTERVAL_S (10)
 /* Аварию на стенде доказать отключением за?, мс */
 #define CFG_ACCEPT_FAULT_MS (100)
 

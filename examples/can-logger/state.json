@@ -1,6 +1,6 @@
 {
-  "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-  "title": "CAN-логгер",
+  "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+  "title": "CAN-логгер автомобиля",
   "queue": [],
   "path": [
     {
@@ -64,6 +64,11 @@
       "label": "Журнал аварий в хранении"
     },
     {
+      "node": "tau",
+      "choice": "not_applicable",
+      "label": "Замкнутого контура нет"
+    },
+    {
       "node": "pwm_command_source",
       "choice": "not_applicable",
       "label": "PWM в проекте нет"
@@ -125,85 +130,112 @@
     "can_baud": {
       "value": 500000,
       "unit": "бод",
-      "question": "Скорость CAN?"
+      "question": "Скорость CAN?",
+      "recommended": false
     },
     "can_ids": {
       "value": 20,
       "unit": "шт",
-      "question": "Сколько ID принимаем?"
+      "question": "Сколько ID принимаем?",
+      "recommended": false
+    },
+    "frame_period_ms": {
+      "value": 100,
+      "unit": "мс",
+      "question": "Период кадров связи?",
+      "recommended": true
     },
     "log_period_ms": {
       "value": 100,
       "unit": "мс",
-      "question": "Период записи?"
+      "question": "Период записи?",
+      "recommended": false
     },
     "log_days": {
       "value": 30.0,
       "unit": "сут",
-      "question": "Глубина журнала?"
+      "question": "Глубина журнала?",
+      "recommended": false
     },
     "env_temp_min_c": {
       "value": -20.0,
       "unit": "°C",
-      "question": "Температура среды минимум?"
+      "question": "Температура среды минимум?",
+      "recommended": false
     },
     "env_temp_max_c": {
       "value": 60.0,
       "unit": "°C",
-      "question": "Температура среды максимум?"
-    },
-    "supply_min_v": {
-      "value": 9.0,
-      "unit": "В",
-      "question": "Питание минимум?"
-    },
-    "supply_max_v": {
-      "value": 16.0,
-      "unit": "В",
-      "question": "Питание максимум?"
-    },
-    "logic_current_ma": {
-      "value": 150.0,
-      "unit": "мА",
-      "question": "Ток логики максимум?"
+      "question": "Температура среды максимум?",
+      "recommended": false
     },
     "fault_time_ms": {
       "value": 1000,
       "unit": "мс",
-      "question": "Отключение аварии за?"
+      "question": "Отключение аварии за?",
+      "recommended": false
+    },
+    "supply_min_v": {
+      "value": 9.0,
+      "unit": "В",
+      "question": "Питание минимум?",
+      "recommended": false
+    },
+    "supply_max_v": {
+      "value": 16.0,
+      "unit": "В",
+      "question": "Питание максимум?",
+      "recommended": false
+    },
+    "logic_current_ma": {
+      "value": 150.0,
+      "unit": "мА",
+      "question": "Ток логики максимум?",
+      "recommended": false
     },
     "control_period_ms": {
       "value": 100,
       "unit": "мс",
-      "question": "Период управления?"
+      "question": "Период управления?",
+      "recommended": false
     },
     "uart_baud": {
       "value": 115200,
       "unit": "бод",
-      "question": "Скорость UART?"
+      "question": "Скорость UART?",
+      "recommended": false
     },
     "link_timeout_ms": {
       "value": 5000,
       "unit": "мс",
-      "question": "Потеря связи дольше — безопасное состояние?"
+      "question": "Потеря связи дольше — безопасное состояние?",
+      "recommended": false
     },
     "log_records": {
       "value": 100000,
       "unit": "шт",
-      "question": "Записей хранить?"
+      "question": "Записей хранить?",
+      "recommended": false
+    },
+    "storage_min_write_interval_s": {
+      "value": 10.0,
+      "unit": "с",
+      "question": "Минимальный интервал записи в хранение?",
+      "recommended": true
     },
     "accept_fault_ms": {
       "value": 1000,
       "unit": "мс",
-      "question": "Аварию на стенде доказать отключением за?"
+      "question": "Аварию на стенде доказать отключением за?",
+      "recommended": false
     }
   },
   "blockers": [],
   "notes": [],
   "history": [
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -219,8 +251,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -278,6 +310,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -313,8 +349,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -367,6 +403,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -402,8 +442,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -451,6 +491,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -486,8 +530,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -560,6 +604,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -604,8 +652,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -630,6 +678,18 @@
             "integer": true
           },
           "source": "log_source"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "frame_period_ms",
+            "question": "Период кадров связи?",
+            "unit": "мс",
+            "min": 1,
+            "max": 600000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича can"
         },
         {
           "type": "node",
@@ -670,6 +730,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -717,8 +781,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -733,6 +797,18 @@
           "source": "log_source"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "frame_period_ms",
+            "question": "Период кадров связи?",
+            "unit": "мс",
+            "min": 1,
+            "max": 600000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича can"
+        },
+        {
           "type": "node",
           "id": "log_time"
         },
@@ -771,6 +847,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -815,7 +895,8 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -824,8 +905,126 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "frame_period_ms",
+            "question": "Период кадров связи?",
+            "unit": "мс",
+            "min": 1,
+            "max": 600000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича can"
+        },
+        {
+          "type": "node",
+          "id": "log_time"
+        },
+        {
+          "type": "node",
+          "id": "environment"
+        },
+        {
+          "type": "node",
+          "id": "power_source"
+        },
+        {
+          "type": "node",
+          "id": "safety"
+        },
+        {
+          "type": "node",
+          "id": "timing"
+        },
+        {
+          "type": "node",
+          "id": "communication"
+        },
+        {
+          "type": "node",
+          "id": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "logger",
+          "label": "Логгер/монитор: записывает сигналы и события"
+        },
+        {
+          "node": "log_source",
+          "choice": "can",
+          "label": "Кадры CAN"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "logger": {
+          "approved": 0,
+          "rejected": []
+        },
+        "can": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "can_baud": {
+          "value": 500000,
+          "unit": "бод",
+          "question": "Скорость CAN?",
+          "recommended": false
+        },
+        "can_ids": {
+          "value": 20,
+          "unit": "шт",
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -869,6 +1068,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -910,12 +1113,20 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -924,8 +1135,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -989,6 +1200,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1035,12 +1250,20 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -1049,8 +1272,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -1102,6 +1325,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1148,17 +1375,26 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1167,8 +1403,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -1208,6 +1444,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1254,22 +1494,32 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1278,8 +1528,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -1344,6 +1594,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1399,22 +1653,32 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1423,8 +1687,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -1451,6 +1715,18 @@
           "source": "environment"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
           "type": "node",
           "id": "power_source"
         },
@@ -1481,6 +1757,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -1539,22 +1819,32 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1563,8 +1853,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -1579,6 +1869,18 @@
           "source": "environment"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
           "type": "node",
           "id": "power_source"
         },
@@ -1609,6 +1911,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -1667,27 +1973,38 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1696,8 +2013,162 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
+          "type": "node",
+          "id": "power_source"
+        },
+        {
+          "type": "node",
+          "id": "safety"
+        },
+        {
+          "type": "node",
+          "id": "timing"
+        },
+        {
+          "type": "node",
+          "id": "communication"
+        },
+        {
+          "type": "node",
+          "id": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "logger",
+          "label": "Логгер/монитор: записывает сигналы и события"
+        },
+        {
+          "node": "log_source",
+          "choice": "can",
+          "label": "Кадры CAN"
+        },
+        {
+          "node": "log_time",
+          "choice": "periodic",
+          "label": "Периодически по периоду"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "logger": {
+          "approved": 0,
+          "rejected": []
+        },
+        "can": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "can_baud": {
+          "value": 500000,
+          "unit": "бод",
+          "question": "Скорость CAN?",
+          "recommended": false
+        },
+        "can_ids": {
+          "value": 20,
+          "unit": "шт",
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
+        },
+        "log_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период записи?",
+          "recommended": false
+        },
+        "log_days": {
+          "value": 30.0,
+          "unit": "сут",
+          "question": "Глубина журнала?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -1733,6 +2204,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1788,32 +2263,50 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1822,8 +2315,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -1896,6 +2389,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1960,32 +2457,50 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1994,8 +2509,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -2063,6 +2578,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2127,32 +2646,50 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2161,8 +2698,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -2218,6 +2755,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2282,37 +2823,56 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2321,8 +2881,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -2366,6 +2926,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2430,42 +2994,62 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2474,8 +3058,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -2507,6 +3091,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2571,47 +3159,68 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         },
         "logic_current_ma": {
           "value": 150.0,
           "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2620,8 +3229,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -2634,18 +3243,6 @@
           "index": 0
         },
         {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
           "type": "node",
           "id": "timing"
         },
@@ -2668,6 +3265,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -2748,47 +3349,68 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         },
         "logic_current_ma": {
           "value": 150.0,
           "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2797,8 +3419,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -2806,18 +3428,6 @@
           "index": 0
         },
         {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
           "type": "node",
           "id": "timing"
         },
@@ -2840,6 +3450,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -2920,374 +3534,68 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
-        }
-      },
-      "blockers": [],
-      "notes": [],
-      "history": [],
-      "done": false
-    },
-    {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
-      "queue": [
-        {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
-          "type": "node",
-          "id": "timing"
-        },
-        {
-          "type": "node",
-          "id": "communication"
-        },
-        {
-          "type": "node",
-          "id": "human"
-        },
-        {
-          "type": "node",
-          "id": "storage_need"
-        },
-        {
-          "type": "node",
-          "id": "update_need"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_level"
-        },
-        {
-          "type": "node",
-          "id": "pwm_command_source"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_writer"
-        },
-        {
-          "type": "node",
-          "id": "acceptance"
-        }
-      ],
-      "path": [
-        {
-          "node": "purpose",
-          "choice": "logger",
-          "label": "Логгер/монитор: записывает сигналы и события"
-        },
-        {
-          "node": "log_source",
-          "choice": "can",
-          "label": "Кадры CAN"
-        },
-        {
-          "node": "log_time",
-          "choice": "periodic",
-          "label": "Периодически по периоду"
-        },
-        {
-          "node": "environment",
-          "choice": "auto",
-          "label": "Автомобиль"
-        },
-        {
-          "node": "power_source",
-          "choice": "dc12",
-          "label": "Бортсеть/блок 12 В"
-        },
-        {
-          "node": "safety",
-          "choice": "harmless",
-          "label": "Ничего серьёзного: сигнал/индикация"
-        }
-      ],
-      "bricks": {
-        "state_machine": {
-          "approved": 0,
-          "rejected": []
-        },
-        "logger": {
-          "approved": 0,
-          "rejected": []
-        },
-        "can": {
-          "approved": 0,
-          "rejected": []
-        },
-        "protection_interlock": {
-          "approved": 0,
-          "rejected": []
-        },
-        "power_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "watchdog_safety": {
-          "approved": 0,
-          "rejected": []
-        },
-        "diagnostics": {
-          "approved": 0,
-          "rejected": []
-        }
-      },
-      "params": {
-        "can_baud": {
-          "value": 500000,
-          "unit": "бод",
-          "question": "Скорость CAN?"
-        },
-        "can_ids": {
-          "value": 20,
-          "unit": "шт",
-          "question": "Сколько ID принимаем?"
-        },
-        "log_period_ms": {
-          "value": 100,
-          "unit": "мс",
-          "question": "Период записи?"
-        },
-        "log_days": {
-          "value": 30.0,
-          "unit": "сут",
-          "question": "Глубина журнала?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
-        }
-      },
-      "blockers": [],
-      "notes": [],
-      "history": [],
-      "done": false
-    },
-    {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
-      "queue": [
-        {
-          "type": "node",
-          "id": "timing"
-        },
-        {
-          "type": "node",
-          "id": "communication"
-        },
-        {
-          "type": "node",
-          "id": "human"
-        },
-        {
-          "type": "node",
-          "id": "storage_need"
-        },
-        {
-          "type": "node",
-          "id": "update_need"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_level"
-        },
-        {
-          "type": "node",
-          "id": "pwm_command_source"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_writer"
-        },
-        {
-          "type": "node",
-          "id": "acceptance"
-        }
-      ],
-      "path": [
-        {
-          "node": "purpose",
-          "choice": "logger",
-          "label": "Логгер/монитор: записывает сигналы и события"
-        },
-        {
-          "node": "log_source",
-          "choice": "can",
-          "label": "Кадры CAN"
-        },
-        {
-          "node": "log_time",
-          "choice": "periodic",
-          "label": "Периодически по периоду"
-        },
-        {
-          "node": "environment",
-          "choice": "auto",
-          "label": "Автомобиль"
-        },
-        {
-          "node": "power_source",
-          "choice": "dc12",
-          "label": "Бортсеть/блок 12 В"
-        },
-        {
-          "node": "safety",
-          "choice": "harmless",
-          "label": "Ничего серьёзного: сигнал/индикация"
-        }
-      ],
-      "bricks": {
-        "state_machine": {
-          "approved": 0,
-          "rejected": []
-        },
-        "logger": {
-          "approved": 0,
-          "rejected": []
-        },
-        "can": {
-          "approved": 0,
-          "rejected": []
-        },
-        "protection_interlock": {
-          "approved": 0,
-          "rejected": []
-        },
-        "power_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "watchdog_safety": {
-          "approved": 0,
-          "rejected": []
-        },
-        "diagnostics": {
-          "approved": 0,
-          "rejected": []
-        }
-      },
-      "params": {
-        "can_baud": {
-          "value": 500000,
-          "unit": "бод",
-          "question": "Скорость CAN?"
-        },
-        "can_ids": {
-          "value": 20,
-          "unit": "шт",
-          "question": "Сколько ID принимаем?"
-        },
-        "log_period_ms": {
-          "value": 100,
-          "unit": "мс",
-          "question": "Период записи?"
-        },
-        "log_days": {
-          "value": 30.0,
-          "unit": "сут",
-          "question": "Глубина журнала?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3296,8 +3604,188 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
+      "queue": [
+        {
+          "type": "node",
+          "id": "timing"
+        },
+        {
+          "type": "node",
+          "id": "communication"
+        },
+        {
+          "type": "node",
+          "id": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "logger",
+          "label": "Логгер/монитор: записывает сигналы и события"
+        },
+        {
+          "node": "log_source",
+          "choice": "can",
+          "label": "Кадры CAN"
+        },
+        {
+          "node": "log_time",
+          "choice": "periodic",
+          "label": "Периодически по периоду"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "harmless",
+          "label": "Ничего серьёзного: сигнал/индикация"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "logger": {
+          "approved": 0,
+          "rejected": []
+        },
+        "can": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "can_baud": {
+          "value": 500000,
+          "unit": "бод",
+          "question": "Скорость CAN?",
+          "recommended": false
+        },
+        "can_ids": {
+          "value": 20,
+          "unit": "шт",
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
+        },
+        "log_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период записи?",
+          "recommended": false
+        },
+        "log_days": {
+          "value": 30.0,
+          "unit": "сут",
+          "question": "Глубина журнала?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -3333,6 +3821,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3415,52 +3907,68 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3469,8 +3977,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -3494,6 +4002,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3576,57 +4088,74 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3635,8 +4164,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -3685,6 +4214,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3776,57 +4309,74 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3835,8 +4385,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -3880,6 +4430,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3971,57 +4525,74 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4030,8 +4601,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -4063,6 +4634,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -4154,62 +4729,80 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4218,8 +4811,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -4239,6 +4832,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -4330,67 +4927,86 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4399,8 +5015,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -4418,6 +5034,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4521,67 +5141,86 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4590,8 +5229,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -4604,6 +5243,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4707,67 +5350,86 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4776,8 +5438,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "variant",
@@ -4806,6 +5468,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -4915,67 +5581,86 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4984,8 +5669,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -5000,12 +5685,28 @@
           "source": "storage_need"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "storage_min_write_interval_s",
+            "question": "Минимальный интервал записи в хранение?",
+            "unit": "с",
+            "min": 0,
+            "max": 86400,
+            "integer": false
+          },
+          "source": "обязательная цифра кирпича storage"
+        },
+        {
           "type": "node",
           "id": "update_need"
         },
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -5118,67 +5819,86 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -5187,9 +5907,21 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "storage_min_write_interval_s",
+            "question": "Минимальный интервал записи в хранение?",
+            "unit": "с",
+            "min": 0,
+            "max": 86400,
+            "integer": false
+          },
+          "source": "обязательная цифра кирпича storage"
+        },
         {
           "type": "node",
           "id": "update_need"
@@ -5197,6 +5929,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -5309,72 +6045,92 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -5383,12 +6139,242 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
+      "queue": [
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "logger",
+          "label": "Логгер/монитор: записывает сигналы и события"
+        },
+        {
+          "node": "log_source",
+          "choice": "can",
+          "label": "Кадры CAN"
+        },
+        {
+          "node": "log_time",
+          "choice": "periodic",
+          "label": "Периодически по периоду"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "harmless",
+          "label": "Ничего серьёзного: сигнал/индикация"
+        },
+        {
+          "node": "timing",
+          "choice": "normal",
+          "label": "Обычный контур"
+        },
+        {
+          "node": "communication",
+          "choice": "uart",
+          "label": "UART: команды и/или телеметрия"
+        },
+        {
+          "node": "human",
+          "choice": "led_only",
+          "label": "Только LED индикация"
+        },
+        {
+          "node": "storage_need",
+          "choice": "data_log",
+          "label": "Данные/лог измерений"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "logger": {
+          "approved": 0,
+          "rejected": []
+        },
+        "can": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "uart": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "storage": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "can_baud": {
+          "value": 500000,
+          "unit": "бод",
+          "question": "Скорость CAN?",
+          "recommended": false
+        },
+        "can_ids": {
+          "value": 20,
+          "unit": "шт",
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
+        },
+        "log_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период записи?",
+          "recommended": false
+        },
+        "log_days": {
+          "value": 30.0,
+          "unit": "сут",
+          "question": "Глубина журнала?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "uart_baud": {
+          "value": 115200,
+          "unit": "бод",
+          "question": "Скорость UART?",
+          "recommended": false
+        },
+        "link_timeout_ms": {
+          "value": 5000,
+          "unit": "мс",
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
+        },
+        "log_records": {
+          "value": 100000,
+          "unit": "шт",
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -5506,72 +6492,98 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5580,9 +6592,13 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
+        {
+          "type": "node",
+          "id": "tau"
+        },
         {
           "type": "node",
           "id": "pwm_command_source"
@@ -5704,72 +6720,98 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5778,8 +6820,237 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
+      "queue": [
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "logger",
+          "label": "Логгер/монитор: записывает сигналы и события"
+        },
+        {
+          "node": "log_source",
+          "choice": "can",
+          "label": "Кадры CAN"
+        },
+        {
+          "node": "log_time",
+          "choice": "periodic",
+          "label": "Периодически по периоду"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "harmless",
+          "label": "Ничего серьёзного: сигнал/индикация"
+        },
+        {
+          "node": "timing",
+          "choice": "normal",
+          "label": "Обычный контур"
+        },
+        {
+          "node": "communication",
+          "choice": "uart",
+          "label": "UART: команды и/или телеметрия"
+        },
+        {
+          "node": "human",
+          "choice": "led_only",
+          "label": "Только LED индикация"
+        },
+        {
+          "node": "storage_need",
+          "choice": "data_log",
+          "label": "Данные/лог измерений"
+        },
+        {
+          "node": "update_need",
+          "choice": "programmer",
+          "label": "Только программатором на столе"
+        },
+        {
+          "node": "diagnostics_level",
+          "choice": "journal",
+          "label": "Журнал аварий в хранении"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "logger": {
+          "approved": 0,
+          "rejected": []
+        },
+        "can": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "uart": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "storage": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "can_baud": {
+          "value": 500000,
+          "unit": "бод",
+          "question": "Скорость CAN?",
+          "recommended": false
+        },
+        "can_ids": {
+          "value": 20,
+          "unit": "шт",
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
+        },
+        "log_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период записи?",
+          "recommended": false
+        },
+        "log_days": {
+          "value": 30.0,
+          "unit": "сут",
+          "question": "Глубина журнала?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "uart_baud": {
+          "value": 115200,
+          "unit": "бод",
+          "question": "Скорость UART?",
+          "recommended": false
+        },
+        "link_timeout_ms": {
+          "value": 5000,
+          "unit": "мс",
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
+        },
+        "log_records": {
+          "value": 100000,
+          "unit": "шт",
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -5850,6 +7121,11 @@
           "node": "diagnostics_level",
           "choice": "journal",
           "label": "Журнал аварий в хранении"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
         },
         {
           "node": "pwm_command_source",
@@ -5903,72 +7179,98 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5977,8 +7279,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "node",
@@ -6045,6 +7347,11 @@
           "node": "diagnostics_level",
           "choice": "journal",
           "label": "Журнал аварий в хранении"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
         },
         {
           "node": "pwm_command_source",
@@ -6103,72 +7410,98 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -6177,8 +7510,8 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "CAN-логгер",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "CAN-логгер автомобиля",
       "queue": [
         {
           "type": "param",
@@ -6255,6 +7588,11 @@
           "label": "Журнал аварий в хранении"
         },
         {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
+        },
+        {
           "node": "pwm_command_source",
           "choice": "not_applicable",
           "label": "PWM в проекте нет"
@@ -6316,72 +7654,98 @@
         "can_baud": {
           "value": 500000,
           "unit": "бод",
-          "question": "Скорость CAN?"
+          "question": "Скорость CAN?",
+          "recommended": false
         },
         "can_ids": {
           "value": 20,
           "unit": "шт",
-          "question": "Сколько ID принимаем?"
+          "question": "Сколько ID принимаем?",
+          "recommended": false
+        },
+        "frame_period_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Период кадров связи?",
+          "recommended": true
         },
         "log_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период записи?"
+          "question": "Период записи?",
+          "recommended": false
         },
         "log_days": {
           "value": 30.0,
           "unit": "сут",
-          "question": "Глубина журнала?"
+          "question": "Глубина журнала?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 150.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 150.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "uart_baud": {
           "value": 115200,
           "unit": "бод",
-          "question": "Скорость UART?"
+          "question": "Скорость UART?",
+          "recommended": false
         },
         "link_timeout_ms": {
           "value": 5000,
           "unit": "мс",
-          "question": "Потеря связи дольше — безопасное состояние?"
+          "question": "Потеря связи дольше — безопасное состояние?",
+          "recommended": false
         },
         "log_records": {
           "value": 100000,
           "unit": "шт",
-          "question": "Записей хранить?"
+          "question": "Записей хранить?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],

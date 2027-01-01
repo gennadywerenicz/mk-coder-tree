@@ -1,4 +1,4 @@
-# Пакет исполнителю: Контроллер вентилятора
+# Пакет исполнителю: Контроллер вентилятора по температуре
 
 Задача: написать App-логику и host-тесты по этому ТЗ. Драйвер конкретного МК не писать: только BOARD_PIN_*/HW_* заглушки с псевдокодом назначения. Пины, регистры и детали не выдумывать.
 
@@ -10,18 +10,32 @@
 - `meas_max` = 120 °C
 - `meas_accuracy` = 1 °C
 - `hysteresis` = 2 °C
+- `sensor_period_ms` = 100 мс
+- `filter_tau_ms` = 200 мс
 - `env_temp_min_c` = -20 °C
 - `env_temp_max_c` = 60 °C
+- `fault_time_ms` = 100 мс
 - `supply_min_v` = 9 В
 - `supply_max_v` = 16 В
 - `logic_current_ma` = 100 мА
-- `fault_time_ms` = 100 мс
 - `control_period_ms` = 100 мс
 - `uart_baud` = 115200 бод
 - `link_timeout_ms` = 500 мс
+- `frame_period_ms` = 100 мс
 - `confirm_ms` = 1000 мс
 - `debounce_ms` = 20 мс
 - `settings_bytes` = 64 байт
+- `storage_min_write_interval_s` = 10 с
+- `setpoint_min` = 15 ед
+- `setpoint_max` = 85 ед
+- `sensor_fail_ms` = 1000 мс
+- `plant_tau_s` = 5 с
+- `dead_time_s` = 1 с
+- `settling_time_s` = 20 с
+- `overshoot_percent` = 10 %
+- `output_min_percent` = 0 %
+- `output_max_percent` = 100 %
+- `integral_limit_percent` = 100 %
 - `accept_fault_ms` = 100 мс
 
 ## Утверждённые кирпичи (других не добавлять)

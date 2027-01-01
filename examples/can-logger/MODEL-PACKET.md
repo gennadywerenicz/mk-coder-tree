@@ -1,22 +1,24 @@
-# Пакет исполнителю: CAN-логгер
+# Пакет исполнителю: CAN-логгер автомобиля
 
 Задача: написать App-логику и host-тесты по этому ТЗ. Драйвер конкретного МК не писать: только BOARD_PIN_*/HW_* заглушки с псевдокодом назначения. Пины, регистры и детали не выдумывать.
 
 ## Цифры ТЗ
 - `can_baud` = 500000 бод
 - `can_ids` = 20 шт
+- `frame_period_ms` = 100 мс
 - `log_period_ms` = 100 мс
 - `log_days` = 30 сут
 - `env_temp_min_c` = -20 °C
 - `env_temp_max_c` = 60 °C
+- `fault_time_ms` = 1000 мс
 - `supply_min_v` = 9 В
 - `supply_max_v` = 16 В
 - `logic_current_ma` = 150 мА
-- `fault_time_ms` = 1000 мс
 - `control_period_ms` = 100 мс
 - `uart_baud` = 115200 бод
 - `link_timeout_ms` = 5000 мс
 - `log_records` = 100000 шт
+- `storage_min_write_interval_s` = 10 с
 - `accept_fault_ms` = 1000 мс
 
 ## Утверждённые кирпичи (других не добавлять)

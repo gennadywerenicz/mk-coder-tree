@@ -386,6 +386,69 @@ void state_machine_update(Inputs inputs, Outputs *outputs) {
         self.assertIn("общий process_", joined)
         self.assertNotIn("output_enabled задаётся не во всех", joined)
 
+    def test_app_missing_integration_steps_named_at_once(self):
+        from mktree import modelcheck
+        planned = ["App/app.h", "App/state_machine.h", "App/pwm_output.h",
+                   "App/protection_interlock.h", "App/diagnostics.h",
+                   "App/hmi.h", "App/adc_sensor.h", "Board/board_api.h"]
+        bad = """
+#include "app.h"
+void app_init(void) { board_init_safe(); state_machine_init(); }
+app_outputs_t app_update(app_inputs_t inputs) {
+    state_machine_outputs_t sm_out;
+    state_machine_update((state_machine_inputs_t){0}, &sm_out);
+    board_pwm_apply(1, 2, true);
+    return (app_outputs_t){sm_out.state, false, true};
+}
+"""
+        joined = "\n".join(modelcheck.file_errors("App/app.c", bad, planned))
+        self.assertIn("нет protection_interlock_update", joined)
+        self.assertIn("app_init: нет adc_sensor_init", joined)
+        self.assertIn("нет previous_state=state_machine_get_state", joined)
+        self.assertIn("прямой board_pwm_apply запрещён", joined)
+        good = """
+#include "app.h"
+static bool previous_fault;
+void app_init(void) {
+    board_init_safe(); state_machine_init(); pwm_output_init();
+    protection_interlock_init(); diagnostics_init(); adc_sensor_init();
+    previous_fault = false;
+}
+app_outputs_t app_update(app_inputs_t inputs) {
+    state_machine_state_t previous_state = state_machine_get_state();
+    adc_sensor_result_t adc_result = adc_sensor_update(
+        inputs.now_ms, inputs.adc_channel, inputs.adc_raw_min, inputs.adc_raw_max);
+    protection_result_t protection = protection_interlock_update(
+        inputs.protection_value, inputs.protection_valid,
+        inputs.protection_limit, inputs.protection_reset_request);
+    state_machine_inputs_t sm = {0};
+    sm.valid = inputs.valid && adc_result.valid;
+    sm.fault = inputs.fault || protection.tripped;
+    state_machine_outputs_t sm_out;
+    state_machine_update(sm, &sm_out);
+    bool fault = sm_out.state == STATE_FAULT || inputs.fault ||
+                 protection.tripped || !protection.driver_allowed;
+    pwm_output_command_t command = {inputs.pwm_frequency_hz,
+        inputs.pwm_duty_percent, sm_out.state == STATE_RUN && !fault, true};
+    bool applied = pwm_output_apply(command);
+    if (!applied) fault = true;
+    bool output_enabled = applied && sm_out.state == STATE_RUN && !fault &&
+        protection.driver_allowed && pwm_output_is_enabled();
+    if (fault) board_outputs_safe();
+    hmi_show((uint8_t)sm_out.state, fault);
+    if (previous_state == STATE_FAULT && sm_out.state == STATE_OFF)
+        diagnostics_record(APP_DIAGNOSTIC_RESET, inputs.now_ms);
+    else if (fault && !previous_fault)
+        diagnostics_record(APP_DIAGNOSTIC_FAULT, inputs.now_ms);
+    else if (sm_out.state != previous_state)
+        diagnostics_record(APP_DIAGNOSTIC_STATE_CHANGE, inputs.now_ms);
+    previous_fault = fault;
+    return (app_outputs_t){sm_out.state, output_enabled, fault};
+}
+state_machine_state_t app_get_state(void) { return state_machine_get_state(); }
+"""
+        self.assertEqual(modelcheck.file_errors("App/app.c", good, planned), [])
+
     def test_system_state_contract_and_good_state_machine_accepted(self):
         from mktree import modelcheck
         state = {"title": "PWM", "params": {},

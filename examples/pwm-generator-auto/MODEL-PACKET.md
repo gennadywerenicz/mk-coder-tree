@@ -9,15 +9,19 @@
 - `pwm_channels` = 2 шт
 - `output_current_a` = 3 А
 - `debounce_ms` = 20 мс
+- `fault_time_ms` = 100 мс
 - `env_temp_min_c` = -20 °C
 - `env_temp_max_c` = 60 °C
 - `supply_min_v` = 9 В
 - `supply_max_v` = 16 В
 - `logic_current_ma` = 100 мА
-- `fault_time_ms` = 100 мс
 - `control_period_ms` = 10 мс
 - `confirm_ms` = 1000 мс
+- `bus_clock_hz` = 100000 Гц
+- `bus_timeout_ms` = 100 мс
+- `encoder_max_hz` = 1000 Гц
 - `settings_bytes` = 64 байт
+- `storage_min_write_interval_s` = 10 с
 - `accept_fault_ms` = 100 мс
 
 ## Утверждённые кирпичи (других не добавлять)

@@ -384,7 +384,7 @@ def semantic_errors(text, files, state=None):
     return errs
 
 
-def compile_errors(files):
+def compile_errors(files, host_board_stub=None):
     """Скомпилировать извлечённый проект и запустить host-тесты."""
     if not files:
         return ["код не извлечён по файлам: компилировать нечего"]
@@ -394,6 +394,8 @@ def compile_errors(files):
     errs = []
     with tempfile.TemporaryDirectory(prefix="mktree-model-") as tmp:
         for path, code in files.items():
+            if path == "Board/board_stub.c" and host_board_stub:
+                code = host_board_stub
             full = os.path.join(tmp, path)
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "w", encoding="utf-8") as f:
@@ -890,4 +892,97 @@ def file_errors(path, code, planned_paths):
         errs.append("digital_input без антидребезга/valid")
     if base == "watchdog_safety.c" and "kick" not in lower:
         errs.append("watchdog без kick из живого цикла")
+    if base == "app.c":
+        # Интеграция: пропущенный шаг не виден компилятору, а FAIL теста
+        # не называет причину. Состав модулей виден из запланированных
+        # заголовков, поэтому требуем ровно вызовы контракта app.
+        bodies = _function_bodies(clean)
+        init_body = bodies.get("app_init", "")
+        update_body = bodies.get("app_update", "")
+        for token, where in (("board_init_safe(", init_body),
+                             ("state_machine_init(", init_body),
+                             ("state_machine_update(", update_body),
+                             ("board_outputs_safe(", update_body)):
+            if token not in where:
+                errs.append("app: нет обязательного вызова %s" % token)
+        if "state_machine_get_state(" not in clean:
+            errs.append("app: нет state_machine_get_state()")
+        handled = {"app", "state_machine", "pwm_output", "heater_output",
+                   "protection_interlock", "diagnostics", "hmi",
+                   "storage", "rtc_sleep",
+                   "board_api", "config", "app_config"}
+        extra_calls = {
+            "adc_sensor": ("adc_sensor_init(", "adc_sensor_update("),
+            "encoder": ("encoder_init(", "encoder_update("),
+            "pulse_capture": ("pulse_capture_init(", "pulse_capture_update("),
+            "digital_input": ("digital_input_init(", "digital_input_update("),
+            "filter_tau": ("filter_tau_init(", "filter_tau_update("),
+            "power_input": (None, "power_input_evaluate("),
+            "watchdog_safety": ("watchdog_safety_init(", "watchdog_safety_update("),
+            "i2c_spi": ("i2c_spi_init(", None),
+            "logger": ("logger_init(", None),
+            "oscilloscope_capture": ("oscilloscope_capture_init(", None),
+            "can": ("can_init(", "can_receive("),
+            "uart": ("uart_init(", "uart_receive("),
+            "radio_link": ("radio_link_init(", "radio_link_receive("),
+        }
+        for name in sorted(planned_bases):
+            if not name.endswith(".h"):
+                continue
+            bid = name[:-2]
+            if bid in handled:
+                continue
+            init_call, work_call = extra_calls.get(
+                bid, ("%s_init(" % bid, "%s_apply(" % bid))
+            if init_call and init_call not in init_body:
+                errs.append("app_init: нет %s" % init_call)
+            if work_call and work_call not in update_body:
+                errs.append("app_update: нет %s" % work_call)
+        if "pwm_output.h" in planned_bases:
+            for token, where in (("pwm_output_init(", init_body),
+                                 ("pwm_output_apply(", update_body),
+                                 ("pwm_output_is_enabled(", update_body)):
+                if token not in where:
+                    errs.append("app: нет обязательного вызова %s" % token)
+            if "board_pwm_apply(" in clean:
+                errs.append("app: прямой board_pwm_apply запрещён, только pwm_output_apply")
+        if "heater_output.h" in planned_bases:
+            for token, where in (("heater_output_init(", init_body),
+                                 ("heater_output_update(", update_body)):
+                if token not in where:
+                    errs.append("app: нет обязательного вызова %s" % token)
+        if "protection_interlock.h" in planned_bases:
+            if "protection_interlock_init(" not in init_body:
+                errs.append("app_init: нет protection_interlock_init()")
+            if "protection_interlock_update(" not in update_body:
+                errs.append("app_update: нет protection_interlock_update() до автомата")
+            elif update_body.find("protection_interlock_update(") > \
+                    update_body.find("state_machine_update("):
+                errs.append("app_update: protection считается после автомата, надо до")
+            for token in ("protection_value", "protection_valid",
+                          "protection_limit", "protection_reset_request",
+                          "tripped", "driver_allowed"):
+                if token not in update_body:
+                    errs.append("app_update: защита без %s" % token)
+        if "diagnostics.h" in planned_bases:
+            if "diagnostics_init(" not in init_body:
+                errs.append("app_init: нет diagnostics_init()")
+            if not re.search(r"static\s+bool\s+previous_fault\b", clean):
+                errs.append("app: нет static bool previous_fault")
+            prev = re.search(r"previous_state\s*=\s*state_machine_get_state\s*\(", update_body)
+            if not prev:
+                errs.append("app_update: нет previous_state=state_machine_get_state() до update")
+            elif "state_machine_update(" in update_body and \
+                    prev.start() > update_body.find("state_machine_update("):
+                errs.append("app_update: previous_state снят после автомата, надо до")
+            for token in ("diagnostics_record(", "APP_DIAGNOSTIC_FAULT",
+                          "APP_DIAGNOSTIC_RESET", "APP_DIAGNOSTIC_STATE_CHANGE",
+                          "previous_fault"):
+                if token not in update_body:
+                    errs.append("app_update: diagnostics без %s" % token)
+        if "hmi.h" in planned_bases:
+            if "hmi_show(" not in update_body:
+                errs.append("app_update: нет hmi_show()")
+            if "board_hmi_show(" in clean:
+                errs.append("app: прямой board_hmi_show запрещён, только hmi_show")
     return errs

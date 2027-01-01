@@ -1,5 +1,5 @@
 {
-  "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+  "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
   "title": "Генератор PWM для автоэлектрики",
   "queue": [],
   "path": [
@@ -62,6 +62,11 @@
       "node": "diagnostics_level",
       "choice": "led_code",
       "label": "LED/код на месте"
+    },
+    {
+      "node": "tau",
+      "choice": "not_applicable",
+      "label": "Замкнутого контура нет"
     },
     {
       "node": "pwm_command_source",
@@ -129,82 +134,122 @@
     "pwm_freq_min_hz": {
       "value": 1,
       "unit": "Гц",
-      "question": "Частота PWM минимум?"
+      "question": "Частота PWM минимум?",
+      "recommended": false
     },
     "pwm_freq_max_hz": {
       "value": 20000,
       "unit": "Гц",
-      "question": "Частота PWM максимум?"
+      "question": "Частота PWM максимум?",
+      "recommended": false
     },
     "pwm_step_percent": {
       "value": 1.0,
       "unit": "%",
-      "question": "Шаг скважности?"
+      "question": "Шаг скважности?",
+      "recommended": false
     },
     "pwm_channels": {
       "value": 2,
       "unit": "шт",
-      "question": "Каналов PWM?"
+      "question": "Каналов PWM?",
+      "recommended": false
     },
     "output_current_a": {
       "value": 3.0,
       "unit": "А",
-      "question": "Ток выхода максимум?"
+      "question": "Ток выхода максимум?",
+      "recommended": false
     },
     "debounce_ms": {
       "value": 20,
       "unit": "мс",
-      "question": "Антидребезг входа разрешения?"
-    },
-    "env_temp_min_c": {
-      "value": -20.0,
-      "unit": "°C",
-      "question": "Температура среды минимум?"
-    },
-    "env_temp_max_c": {
-      "value": 60.0,
-      "unit": "°C",
-      "question": "Температура среды максимум?"
-    },
-    "supply_min_v": {
-      "value": 9.0,
-      "unit": "В",
-      "question": "Питание минимум?"
-    },
-    "supply_max_v": {
-      "value": 16.0,
-      "unit": "В",
-      "question": "Питание максимум?"
-    },
-    "logic_current_ma": {
-      "value": 100.0,
-      "unit": "мА",
-      "question": "Ток логики максимум?"
+      "question": "Антидребезг входа разрешения?",
+      "recommended": false
     },
     "fault_time_ms": {
       "value": 100,
       "unit": "мс",
-      "question": "Отключение аварии за?"
+      "question": "Отключение аварии за?",
+      "recommended": false
+    },
+    "env_temp_min_c": {
+      "value": -20.0,
+      "unit": "°C",
+      "question": "Температура среды минимум?",
+      "recommended": false
+    },
+    "env_temp_max_c": {
+      "value": 60.0,
+      "unit": "°C",
+      "question": "Температура среды максимум?",
+      "recommended": false
+    },
+    "supply_min_v": {
+      "value": 9.0,
+      "unit": "В",
+      "question": "Питание минимум?",
+      "recommended": false
+    },
+    "supply_max_v": {
+      "value": 16.0,
+      "unit": "В",
+      "question": "Питание максимум?",
+      "recommended": false
+    },
+    "logic_current_ma": {
+      "value": 100.0,
+      "unit": "мА",
+      "question": "Ток логики максимум?",
+      "recommended": false
     },
     "control_period_ms": {
       "value": 10,
       "unit": "мс",
-      "question": "Период управления?"
+      "question": "Период управления?",
+      "recommended": false
     },
     "confirm_ms": {
       "value": 1000,
       "unit": "мс",
-      "question": "Подтверждение включения удержанием?"
+      "question": "Подтверждение включения удержанием?",
+      "recommended": false
+    },
+    "bus_clock_hz": {
+      "value": 100000,
+      "unit": "Гц",
+      "question": "Частота шины дисплея/памяти?",
+      "recommended": true
+    },
+    "bus_timeout_ms": {
+      "value": 100,
+      "unit": "мс",
+      "question": "Тайм-аут шины, дольше — недостоверно?",
+      "recommended": true
+    },
+    "encoder_max_hz": {
+      "value": 1000,
+      "unit": "Гц",
+      "question": "Частота фронтов энкодера максимум?",
+      "recommended": true
     },
     "settings_bytes": {
       "value": 64,
       "unit": "байт",
-      "question": "Объём настроек?"
+      "question": "Объём настроек?",
+      "recommended": false
+    },
+    "storage_min_write_interval_s": {
+      "value": 10.0,
+      "unit": "с",
+      "question": "Минимальный интервал записи в хранение?",
+      "recommended": true
     },
     "accept_fault_ms": {
       "value": 100,
       "unit": "мс",
-      "question": "Аварию на стенде доказать отключением за?"
+      "question": "Аварию на стенде доказать отключением за?",
+      "recommended": false
     }
   },
   "blockers": [],
@@ -213,7 +258,7 @@
   ],
   "history": [
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -230,7 +275,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -284,6 +329,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -315,7 +364,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -364,6 +413,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -395,7 +448,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -493,6 +546,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -533,7 +590,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -626,6 +683,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -666,7 +727,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -747,6 +808,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -784,7 +849,8 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -793,7 +859,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -862,6 +928,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -899,12 +969,14 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -913,7 +985,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -970,6 +1042,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1007,17 +1083,20 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1026,7 +1105,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1071,6 +1150,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1108,22 +1191,26 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1132,7 +1219,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1207,6 +1294,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1257,22 +1348,26 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1281,7 +1376,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1314,6 +1409,18 @@
           "source": "load_class"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
           "type": "node",
           "id": "environment"
         },
@@ -1348,6 +1455,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -1401,22 +1512,26 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1425,7 +1540,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1453,6 +1568,18 @@
           "source": "load_class"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
           "type": "node",
           "id": "environment"
         },
@@ -1487,6 +1614,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -1540,22 +1671,26 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1564,7 +1699,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1580,6 +1715,18 @@
           "source": "load_class"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
           "type": "node",
           "id": "environment"
         },
@@ -1614,6 +1761,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -1667,27 +1818,32 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1696,7 +1852,154 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "fault_time_ms",
+            "question": "Отключение аварии за?",
+            "unit": "мс",
+            "min": 1,
+            "max": 60000,
+            "integer": true
+          },
+          "source": "обязательная цифра кирпича protection_interlock"
+        },
+        {
+          "type": "node",
+          "id": "environment"
+        },
+        {
+          "type": "node",
+          "id": "power_source"
+        },
+        {
+          "type": "node",
+          "id": "safety"
+        },
+        {
+          "type": "node",
+          "id": "timing"
+        },
+        {
+          "type": "node",
+          "id": "communication"
+        },
+        {
+          "type": "node",
+          "id": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1737,6 +2040,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1787,32 +2094,44 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1821,7 +2140,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -1882,6 +2201,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -1937,32 +2260,44 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -1971,7 +2306,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2020,6 +2355,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2075,37 +2414,50 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2114,7 +2466,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2151,6 +2503,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2206,42 +2562,56 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2250,7 +2620,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2324,6 +2694,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2388,42 +2762,56 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2432,7 +2820,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2501,6 +2889,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2565,42 +2957,56 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2609,7 +3015,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2666,6 +3072,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2730,47 +3140,62 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2779,7 +3204,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2824,6 +3249,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -2888,52 +3317,68 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -2942,7 +3387,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -2975,6 +3420,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3039,57 +3488,74 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         },
         "logic_current_ma": {
           "value": 100.0,
           "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3098,7 +3564,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -3112,18 +3578,6 @@
           "index": 0
         },
         {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
           "type": "node",
           "id": "timing"
         },
@@ -3146,6 +3600,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -3226,57 +3684,74 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
         },
         "env_temp_min_c": {
           "value": -20.0,
           "unit": "°C",
-          "question": "Температура среды минимум?"
+          "question": "Температура среды минимум?",
+          "recommended": false
         },
         "env_temp_max_c": {
           "value": 60.0,
           "unit": "°C",
-          "question": "Температура среды максимум?"
+          "question": "Температура среды максимум?",
+          "recommended": false
         },
         "supply_min_v": {
           "value": 9.0,
           "unit": "В",
-          "question": "Питание минимум?"
+          "question": "Питание минимум?",
+          "recommended": false
         },
         "supply_max_v": {
           "value": 16.0,
           "unit": "В",
-          "question": "Питание максимум?"
+          "question": "Питание максимум?",
+          "recommended": false
         },
         "logic_current_ma": {
           "value": 100.0,
           "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3285,7 +3760,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -3294,18 +3769,6 @@
           "index": 0
         },
         {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
           "type": "node",
           "id": "timing"
         },
@@ -3328,6 +3791,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -3408,404 +3875,74 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
-        }
-      },
-      "blockers": [],
-      "notes": [],
-      "history": [],
-      "done": false
-    },
-    {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "Генератор PWM для автоэлектрики",
-      "queue": [
-        {
-          "type": "param",
-          "spec": {
-            "key": "fault_time_ms",
-            "question": "Отключение аварии за?",
-            "unit": "мс",
-            "min": 1,
-            "max": 60000,
-            "integer": true
-          },
-          "source": "safety"
-        },
-        {
-          "type": "node",
-          "id": "timing"
-        },
-        {
-          "type": "node",
-          "id": "communication"
-        },
-        {
-          "type": "node",
-          "id": "human"
-        },
-        {
-          "type": "node",
-          "id": "storage_need"
-        },
-        {
-          "type": "node",
-          "id": "update_need"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_level"
-        },
-        {
-          "type": "node",
-          "id": "pwm_command_source"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_writer"
-        },
-        {
-          "type": "node",
-          "id": "acceptance"
-        }
-      ],
-      "path": [
-        {
-          "node": "purpose",
-          "choice": "generator",
-          "label": "Генератор/тестер: выдаёт заданный сигнал"
-        },
-        {
-          "node": "signal_kind",
-          "choice": "pwm",
-          "label": "PWM: частота и скважность"
-        },
-        {
-          "node": "load_class",
-          "choice": "automotive",
-          "label": "Автомобильная цепь/исполнитель"
-        },
-        {
-          "node": "environment",
-          "choice": "auto",
-          "label": "Автомобиль"
-        },
-        {
-          "node": "power_source",
-          "choice": "dc12",
-          "label": "Бортсеть/блок 12 В"
-        },
-        {
-          "node": "safety",
-          "choice": "property",
-          "label": "Порча имущества/оборудования"
-        }
-      ],
-      "bricks": {
-        "state_machine": {
-          "approved": 0,
-          "rejected": []
-        },
-        "pwm_output": {
-          "approved": 0,
-          "rejected": []
-        },
-        "protection_interlock": {
-          "approved": 0,
-          "rejected": []
-        },
-        "digital_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "power_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "watchdog_safety": {
-          "approved": 0,
-          "rejected": []
-        },
-        "diagnostics": {
-          "approved": 0,
-          "rejected": []
-        }
-      },
-      "params": {
-        "pwm_freq_min_hz": {
-          "value": 1,
-          "unit": "Гц",
-          "question": "Частота PWM минимум?"
-        },
-        "pwm_freq_max_hz": {
-          "value": 20000,
-          "unit": "Гц",
-          "question": "Частота PWM максимум?"
-        },
-        "pwm_step_percent": {
-          "value": 1.0,
-          "unit": "%",
-          "question": "Шаг скважности?"
-        },
-        "pwm_channels": {
-          "value": 2,
-          "unit": "шт",
-          "question": "Каналов PWM?"
-        },
-        "output_current_a": {
-          "value": 3.0,
-          "unit": "А",
-          "question": "Ток выхода максимум?"
-        },
-        "debounce_ms": {
-          "value": 20,
-          "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
-        }
-      },
-      "blockers": [],
-      "notes": [],
-      "history": [],
-      "done": false
-    },
-    {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
-      "title": "Генератор PWM для автоэлектрики",
-      "queue": [
-        {
-          "type": "node",
-          "id": "timing"
-        },
-        {
-          "type": "node",
-          "id": "communication"
-        },
-        {
-          "type": "node",
-          "id": "human"
-        },
-        {
-          "type": "node",
-          "id": "storage_need"
-        },
-        {
-          "type": "node",
-          "id": "update_need"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_level"
-        },
-        {
-          "type": "node",
-          "id": "pwm_command_source"
-        },
-        {
-          "type": "node",
-          "id": "diagnostics_writer"
-        },
-        {
-          "type": "node",
-          "id": "acceptance"
-        }
-      ],
-      "path": [
-        {
-          "node": "purpose",
-          "choice": "generator",
-          "label": "Генератор/тестер: выдаёт заданный сигнал"
-        },
-        {
-          "node": "signal_kind",
-          "choice": "pwm",
-          "label": "PWM: частота и скважность"
-        },
-        {
-          "node": "load_class",
-          "choice": "automotive",
-          "label": "Автомобильная цепь/исполнитель"
-        },
-        {
-          "node": "environment",
-          "choice": "auto",
-          "label": "Автомобиль"
-        },
-        {
-          "node": "power_source",
-          "choice": "dc12",
-          "label": "Бортсеть/блок 12 В"
-        },
-        {
-          "node": "safety",
-          "choice": "property",
-          "label": "Порча имущества/оборудования"
-        }
-      ],
-      "bricks": {
-        "state_machine": {
-          "approved": 0,
-          "rejected": []
-        },
-        "pwm_output": {
-          "approved": 0,
-          "rejected": []
-        },
-        "protection_interlock": {
-          "approved": 0,
-          "rejected": []
-        },
-        "digital_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "power_input": {
-          "approved": 0,
-          "rejected": []
-        },
-        "watchdog_safety": {
-          "approved": 0,
-          "rejected": []
-        },
-        "diagnostics": {
-          "approved": 0,
-          "rejected": []
-        }
-      },
-      "params": {
-        "pwm_freq_min_hz": {
-          "value": 1,
-          "unit": "Гц",
-          "question": "Частота PWM минимум?"
-        },
-        "pwm_freq_max_hz": {
-          "value": 20000,
-          "unit": "Гц",
-          "question": "Частота PWM максимум?"
-        },
-        "pwm_step_percent": {
-          "value": 1.0,
-          "unit": "%",
-          "question": "Шаг скважности?"
-        },
-        "pwm_channels": {
-          "value": 2,
-          "unit": "шт",
-          "question": "Каналов PWM?"
-        },
-        "output_current_a": {
-          "value": 3.0,
-          "unit": "А",
-          "question": "Ток выхода максимум?"
-        },
-        "debounce_ms": {
-          "value": 20,
-          "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3814,7 +3951,193 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "node",
+          "id": "timing"
+        },
+        {
+          "type": "node",
+          "id": "communication"
+        },
+        {
+          "type": "node",
+          "id": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -3851,6 +4174,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -3933,62 +4260,74 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -3997,7 +4336,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -4022,6 +4361,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -4104,67 +4447,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4173,7 +4529,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -4191,6 +4547,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4281,67 +4641,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4352,7 +4725,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -4383,6 +4756,42 @@
           "source": "human"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "bus_clock_hz",
+            "question": "Частота шины дисплея/памяти?",
+            "unit": "Гц",
+            "min": 1000,
+            "max": 10000000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
           "type": "node",
           "id": "storage_need"
         },
@@ -4393,6 +4802,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4500,67 +4913,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4571,7 +4997,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -4597,6 +5023,42 @@
           "source": "human"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "bus_clock_hz",
+            "question": "Частота шины дисплея/памяти?",
+            "unit": "Гц",
+            "min": 1000,
+            "max": 10000000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
           "type": "node",
           "id": "storage_need"
         },
@@ -4607,6 +5069,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4714,67 +5180,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4785,7 +5264,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -4806,6 +5285,42 @@
           "source": "human"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "bus_clock_hz",
+            "question": "Частота шины дисплея/памяти?",
+            "unit": "Гц",
+            "min": 1000,
+            "max": 10000000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
           "type": "node",
           "id": "storage_need"
         },
@@ -4816,6 +5331,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -4923,67 +5442,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -4994,7 +5526,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -5005,6 +5537,42 @@
             "unit": "мс",
             "min": 0,
             "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_clock_hz",
+            "question": "Частота шины дисплея/памяти?",
+            "unit": "Гц",
+            "min": 1000,
+            "max": 10000000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
             "integer": true
           },
           "source": "human"
@@ -5023,6 +5591,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -5127,67 +5699,80 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -5198,7 +5783,742 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_clock_hz",
+            "question": "Частота шины дисплея/памяти?",
+            "unit": "Гц",
+            "min": 1000,
+            "max": 10000000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        },
+        {
+          "node": "timing",
+          "choice": "fast",
+          "label": "Быстрый контур"
+        },
+        {
+          "node": "communication",
+          "choice": "none",
+          "label": "Нет: устройство автономное"
+        },
+        {
+          "node": "human",
+          "choice": "encoder_display",
+          "label": "Энкодер + дисплей"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "encoder": {
+          "approved": 0,
+          "rejected": []
+        },
+        "i2c_spi": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 10,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "confirm_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        }
+      },
+      "blockers": [],
+      "notes": [
+        "Диагностика по связи при этом выборе недоступна."
+      ],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "bus_timeout_ms",
+            "question": "Тайм-аут шины, дольше — недостоверно?",
+            "unit": "мс",
+            "min": 1,
+            "max": 10000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        },
+        {
+          "node": "timing",
+          "choice": "fast",
+          "label": "Быстрый контур"
+        },
+        {
+          "node": "communication",
+          "choice": "none",
+          "label": "Нет: устройство автономное"
+        },
+        {
+          "node": "human",
+          "choice": "encoder_display",
+          "label": "Энкодер + дисплей"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "encoder": {
+          "approved": 0,
+          "rejected": []
+        },
+        "i2c_spi": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 10,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "confirm_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [
+        "Диагностика по связи при этом выборе недоступна."
+      ],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "encoder_max_hz",
+            "question": "Частота фронтов энкодера максимум?",
+            "unit": "Гц",
+            "min": 1,
+            "max": 200000,
+            "integer": true
+          },
+          "source": "human"
+        },
+        {
+          "type": "node",
+          "id": "storage_need"
+        },
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        },
+        {
+          "node": "timing",
+          "choice": "fast",
+          "label": "Быстрый контур"
+        },
+        {
+          "node": "communication",
+          "choice": "none",
+          "label": "Нет: устройство автономное"
+        },
+        {
+          "node": "human",
+          "choice": "encoder_display",
+          "label": "Энкодер + дисплей"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "encoder": {
+          "approved": 0,
+          "rejected": []
+        },
+        "i2c_spi": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 10,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "confirm_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [
+        "Диагностика по связи при этом выборе недоступна."
+      ],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -5215,6 +6535,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -5319,72 +6643,104 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5395,7 +6751,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -5425,6 +6781,10 @@
         },
         {
           "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
           "id": "pwm_command_source"
         },
         {
@@ -5538,72 +6898,104 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5614,7 +7006,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -5630,12 +7022,28 @@
           "source": "storage_need"
         },
         {
+          "type": "param",
+          "spec": {
+            "key": "storage_min_write_interval_s",
+            "question": "Минимальный интервал записи в хранение?",
+            "unit": "с",
+            "min": 0,
+            "max": 86400,
+            "integer": false
+          },
+          "source": "обязательная цифра кирпича storage"
+        },
+        {
           "type": "node",
           "id": "update_need"
         },
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -5752,72 +7160,104 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -5828,9 +7268,21 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
+        {
+          "type": "param",
+          "spec": {
+            "key": "storage_min_write_interval_s",
+            "question": "Минимальный интервал записи в хранение?",
+            "unit": "с",
+            "min": 0,
+            "max": 86400,
+            "integer": false
+          },
+          "source": "обязательная цифра кирпича storage"
+        },
         {
           "type": "node",
           "id": "update_need"
@@ -5838,6 +7290,10 @@
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -5954,77 +7410,110 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
         }
       },
       "blockers": [],
@@ -6035,12 +7524,266 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "node",
+          "id": "update_need"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
+        },
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        },
+        {
+          "node": "timing",
+          "choice": "fast",
+          "label": "Быстрый контур"
+        },
+        {
+          "node": "communication",
+          "choice": "none",
+          "label": "Нет: устройство автономное"
+        },
+        {
+          "node": "human",
+          "choice": "encoder_display",
+          "label": "Энкодер + дисплей"
+        },
+        {
+          "node": "storage_need",
+          "choice": "settings",
+          "label": "Настройки/калибровку"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "encoder": {
+          "approved": 0,
+          "rejected": []
+        },
+        "i2c_spi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "storage": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 10,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "confirm_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
+        },
+        "settings_bytes": {
+          "value": 64,
+          "unit": "байт",
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [
+        "Диагностика по связи при этом выборе недоступна."
+      ],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
           "type": "node",
           "id": "diagnostics_level"
+        },
+        {
+          "type": "node",
+          "id": "tau"
         },
         {
           "type": "node",
@@ -6162,77 +7905,116 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -6243,9 +8025,13 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
+        {
+          "type": "node",
+          "id": "tau"
+        },
         {
           "type": "node",
           "id": "pwm_command_source"
@@ -6371,77 +8157,116 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -6452,7 +8277,260 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
+      "title": "Генератор PWM для автоэлектрики",
+      "queue": [
+        {
+          "type": "node",
+          "id": "pwm_command_source"
+        },
+        {
+          "type": "node",
+          "id": "diagnostics_writer"
+        },
+        {
+          "type": "node",
+          "id": "acceptance"
+        }
+      ],
+      "path": [
+        {
+          "node": "purpose",
+          "choice": "generator",
+          "label": "Генератор/тестер: выдаёт заданный сигнал"
+        },
+        {
+          "node": "signal_kind",
+          "choice": "pwm",
+          "label": "PWM: частота и скважность"
+        },
+        {
+          "node": "load_class",
+          "choice": "automotive",
+          "label": "Автомобильная цепь/исполнитель"
+        },
+        {
+          "node": "environment",
+          "choice": "auto",
+          "label": "Автомобиль"
+        },
+        {
+          "node": "power_source",
+          "choice": "dc12",
+          "label": "Бортсеть/блок 12 В"
+        },
+        {
+          "node": "safety",
+          "choice": "property",
+          "label": "Порча имущества/оборудования"
+        },
+        {
+          "node": "timing",
+          "choice": "fast",
+          "label": "Быстрый контур"
+        },
+        {
+          "node": "communication",
+          "choice": "none",
+          "label": "Нет: устройство автономное"
+        },
+        {
+          "node": "human",
+          "choice": "encoder_display",
+          "label": "Энкодер + дисплей"
+        },
+        {
+          "node": "storage_need",
+          "choice": "settings",
+          "label": "Настройки/калибровку"
+        },
+        {
+          "node": "update_need",
+          "choice": "programmer",
+          "label": "Только программатором на столе"
+        },
+        {
+          "node": "diagnostics_level",
+          "choice": "led_code",
+          "label": "LED/код на месте"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
+        }
+      ],
+      "bricks": {
+        "state_machine": {
+          "approved": 0,
+          "rejected": []
+        },
+        "pwm_output": {
+          "approved": 0,
+          "rejected": []
+        },
+        "protection_interlock": {
+          "approved": 0,
+          "rejected": []
+        },
+        "digital_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "power_input": {
+          "approved": 0,
+          "rejected": []
+        },
+        "watchdog_safety": {
+          "approved": 0,
+          "rejected": []
+        },
+        "diagnostics": {
+          "approved": 0,
+          "rejected": []
+        },
+        "hmi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "encoder": {
+          "approved": 0,
+          "rejected": []
+        },
+        "i2c_spi": {
+          "approved": 0,
+          "rejected": []
+        },
+        "storage": {
+          "approved": 0,
+          "rejected": []
+        }
+      },
+      "params": {
+        "pwm_freq_min_hz": {
+          "value": 1,
+          "unit": "Гц",
+          "question": "Частота PWM минимум?",
+          "recommended": false
+        },
+        "pwm_freq_max_hz": {
+          "value": 20000,
+          "unit": "Гц",
+          "question": "Частота PWM максимум?",
+          "recommended": false
+        },
+        "pwm_step_percent": {
+          "value": 1.0,
+          "unit": "%",
+          "question": "Шаг скважности?",
+          "recommended": false
+        },
+        "pwm_channels": {
+          "value": 2,
+          "unit": "шт",
+          "question": "Каналов PWM?",
+          "recommended": false
+        },
+        "output_current_a": {
+          "value": 3.0,
+          "unit": "А",
+          "question": "Ток выхода максимум?",
+          "recommended": false
+        },
+        "debounce_ms": {
+          "value": 20,
+          "unit": "мс",
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
+        },
+        "fault_time_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
+        },
+        "control_period_ms": {
+          "value": 10,
+          "unit": "мс",
+          "question": "Период управления?",
+          "recommended": false
+        },
+        "confirm_ms": {
+          "value": 1000,
+          "unit": "мс",
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
+        },
+        "settings_bytes": {
+          "value": 64,
+          "unit": "байт",
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
+        }
+      },
+      "blockers": [],
+      "notes": [
+        "Диагностика по связи при этом выборе недоступна."
+      ],
+      "history": [],
+      "done": false
+    },
+    {
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -6524,6 +8602,11 @@
           "node": "diagnostics_level",
           "choice": "led_code",
           "label": "LED/код на месте"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
         },
         {
           "node": "pwm_command_source",
@@ -6581,77 +8664,116 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -6662,7 +8784,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -6730,6 +8852,11 @@
           "node": "diagnostics_level",
           "choice": "led_code",
           "label": "LED/код на месте"
+        },
+        {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
         },
         {
           "node": "pwm_command_source",
@@ -6792,77 +8919,116 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
@@ -6873,7 +9039,7 @@
       "done": false
     },
     {
-      "version": "mk-coder-tree 1.6 v30-joint-decisions (2026-12-29)",
+      "version": "mk-coder-tree 2.12 v47-tau-recommendations (2026-12-30)",
       "title": "Генератор PWM для автоэлектрики",
       "queue": [
         {
@@ -6951,6 +9117,11 @@
           "label": "LED/код на месте"
         },
         {
+          "node": "tau",
+          "choice": "not_applicable",
+          "label": "Замкнутого контура нет"
+        },
+        {
           "node": "pwm_command_source",
           "choice": "human_controls",
           "label": "Органы управления человека: энкодер/кнопки/дисплей"
@@ -7016,77 +9187,116 @@
         "pwm_freq_min_hz": {
           "value": 1,
           "unit": "Гц",
-          "question": "Частота PWM минимум?"
+          "question": "Частота PWM минимум?",
+          "recommended": false
         },
         "pwm_freq_max_hz": {
           "value": 20000,
           "unit": "Гц",
-          "question": "Частота PWM максимум?"
+          "question": "Частота PWM максимум?",
+          "recommended": false
         },
         "pwm_step_percent": {
           "value": 1.0,
           "unit": "%",
-          "question": "Шаг скважности?"
+          "question": "Шаг скважности?",
+          "recommended": false
         },
         "pwm_channels": {
           "value": 2,
           "unit": "шт",
-          "question": "Каналов PWM?"
+          "question": "Каналов PWM?",
+          "recommended": false
         },
         "output_current_a": {
           "value": 3.0,
           "unit": "А",
-          "question": "Ток выхода максимум?"
+          "question": "Ток выхода максимум?",
+          "recommended": false
         },
         "debounce_ms": {
           "value": 20,
           "unit": "мс",
-          "question": "Антидребезг входа разрешения?"
-        },
-        "env_temp_min_c": {
-          "value": -20.0,
-          "unit": "°C",
-          "question": "Температура среды минимум?"
-        },
-        "env_temp_max_c": {
-          "value": 60.0,
-          "unit": "°C",
-          "question": "Температура среды максимум?"
-        },
-        "supply_min_v": {
-          "value": 9.0,
-          "unit": "В",
-          "question": "Питание минимум?"
-        },
-        "supply_max_v": {
-          "value": 16.0,
-          "unit": "В",
-          "question": "Питание максимум?"
-        },
-        "logic_current_ma": {
-          "value": 100.0,
-          "unit": "мА",
-          "question": "Ток логики максимум?"
+          "question": "Антидребезг входа разрешения?",
+          "recommended": false
         },
         "fault_time_ms": {
           "value": 100,
           "unit": "мс",
-          "question": "Отключение аварии за?"
+          "question": "Отключение аварии за?",
+          "recommended": false
+        },
+        "env_temp_min_c": {
+          "value": -20.0,
+          "unit": "°C",
+          "question": "Температура среды минимум?",
+          "recommended": false
+        },
+        "env_temp_max_c": {
+          "value": 60.0,
+          "unit": "°C",
+          "question": "Температура среды максимум?",
+          "recommended": false
+        },
+        "supply_min_v": {
+          "value": 9.0,
+          "unit": "В",
+          "question": "Питание минимум?",
+          "recommended": false
+        },
+        "supply_max_v": {
+          "value": 16.0,
+          "unit": "В",
+          "question": "Питание максимум?",
+          "recommended": false
+        },
+        "logic_current_ma": {
+          "value": 100.0,
+          "unit": "мА",
+          "question": "Ток логики максимум?",
+          "recommended": false
         },
         "control_period_ms": {
           "value": 10,
           "unit": "мс",
-          "question": "Период управления?"
+          "question": "Период управления?",
+          "recommended": false
         },
         "confirm_ms": {
           "value": 1000,
           "unit": "мс",
-          "question": "Подтверждение включения удержанием?"
+          "question": "Подтверждение включения удержанием?",
+          "recommended": false
+        },
+        "bus_clock_hz": {
+          "value": 100000,
+          "unit": "Гц",
+          "question": "Частота шины дисплея/памяти?",
+          "recommended": true
+        },
+        "bus_timeout_ms": {
+          "value": 100,
+          "unit": "мс",
+          "question": "Тайм-аут шины, дольше — недостоверно?",
+          "recommended": true
+        },
+        "encoder_max_hz": {
+          "value": 1000,
+          "unit": "Гц",
+          "question": "Частота фронтов энкодера максимум?",
+          "recommended": true
         },
         "settings_bytes": {
           "value": 64,
           "unit": "байт",
-          "question": "Объём настроек?"
+          "question": "Объём настроек?",
+          "recommended": false
+        },
+        "storage_min_write_interval_s": {
+          "value": 10.0,
+          "unit": "с",
+          "question": "Минимальный интервал записи в хранение?",
+          "recommended": true
         }
       },
       "blockers": [],
